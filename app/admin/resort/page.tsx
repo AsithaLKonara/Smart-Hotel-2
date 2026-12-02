@@ -269,7 +269,7 @@ export default function ResortPage() {
               <select
                 value={formData.facilityId}
                 onChange={(e) => setFormData(prev => ({ ...prev, facilityId: e.target.value, serviceId: '' }))}
-                className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-emerald-500"
                 required
               >
                 {facilities.map(f => (
@@ -289,7 +289,7 @@ export default function ResortPage() {
                 <select
                   value={formData.serviceId}
                   onChange={(e) => handleServiceChange(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-emerald-500"
                 >
                   <option value="" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">-- Select Service (Optional) --</option>
                   {activeFacility.services.map((s: any) => (
@@ -309,7 +309,7 @@ export default function ResortPage() {
               <select
                 value={formData.guestId}
                 onChange={(e) => setFormData(prev => ({ ...prev, guestId: e.target.value }))}
-                className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-emerald-500"
                 required
               >
                 {guests.length === 0 ? (

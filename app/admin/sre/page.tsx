@@ -18,21 +18,33 @@ import {
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { DashboardHeader } from '@/components/dashboard/dashboard-header'
-import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 export default function SRECommandCenter() {
-  const { data: health, isLoading } = useQuery({
+  const { data: health, isLoading, error, refetch } = useQuery({
     queryKey: ['sre-health'],
     queryFn: async () => {
       const res = await fetch('/api/admin/sre/health')
+      if (!res.ok) throw new Error('Failed to load SRE telemetry')
       return res.json()
     },
     refetchInterval: 5000 // Real-time 5s polling
   })
 
-  if (isLoading) return <div className="min-h-screen bg-background dark:bg-[#060606] flex items-center justify-center"><PremiumSpinner size="lg" text="Booting Operational Intelligence..." /></div>
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background dark:bg-[#060606] p-6 lg:p-10 space-y-8 animate-pulse">
+        <div className="h-32 rounded-2xl bg-muted/60" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-28 rounded-[32px] bg-muted/60" />
+          ))}
+        </div>
+        <div className="h-64 rounded-3xl bg-muted/40" />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background dark:bg-[#060606] text-foreground dark:text-white p-6 lg:p-10 space-y-10">
@@ -40,7 +52,24 @@ export default function SRECommandCenter() {
         title="SRE Command Center"
         subtitle="Operational Intelligence & Resilience Cockpit. Real-time infrastructure health and transactional parity."
         role="Systems Reliability"
+        hideActions
       />
+
+      {error && (
+        <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Failed to load SRE telemetry. Showing cached state if available.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-3 py-1 font-semibold hover:bg-rose-500/30 transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
@@ -72,7 +101,7 @@ export default function SRECommandCenter() {
                <Cpu className="w-4 h-4 text-muted-foreground dark:text-white/40" />
                <h3 className="text-[10px] font-black text-muted-foreground dark:text-white/40 uppercase tracking-[0.2em]">Infrastructure Topology</h3>
              </div>
-             <Badge className="bg-muted dark:bg-white/5 text-muted-foreground dark:text-white/40 border-none px-3 py-1 text-[9px]">5 NODES ACTIVE</Badge>
+             <Badge className="bg-muted dark:bg-white/5 text-muted-foreground dark:text-white/40 border-none px-3 py-1 text-[11px]">5 NODES ACTIVE</Badge>
            </div>
 
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -135,7 +164,7 @@ export default function SRECommandCenter() {
                    {health?.lineage?.map((entry: any, i: number) => (
                      <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5">
                         <Badge className={cn(
-                          "text-[9px] border-none px-2 py-0.5",
+                          "text-[11px] border-none px-2 py-0.5",
                           entry.severity === 'ERROR' ? "bg-rose-500/10 text-rose-600 dark:text-rose-500" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         )}>{entry.type}</Badge>
                         <p className="text-xs text-foreground/80 dark:text-white/60 font-medium flex-1">{entry.message}</p>

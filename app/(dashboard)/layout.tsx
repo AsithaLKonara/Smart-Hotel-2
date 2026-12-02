@@ -15,7 +15,7 @@ function GuestLayoutContent({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background dark:bg-[#090A0C] text-foreground dark:text-zinc-100">
       <DashboardSidebar />
       <main className={cn(
-        "transition-all duration-300 pt-16 lg:pt-0 min-h-screen",
+        "transition-all duration-300 pt-14 lg:pt-0 min-h-screen",
         isCollapsed ? "lg:pl-20" : "lg:pl-64"
       )}>
         {children}

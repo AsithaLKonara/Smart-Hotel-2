@@ -128,7 +128,7 @@ export default function AdminSettingsPage() {
                       value={formData.hotel_name} 
                       onChange={(e) => handleChange('hotel_name', e.target.value)}
                       required
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -137,7 +137,7 @@ export default function AdminSettingsPage() {
                       value={formData.hotel_tagline} 
                       onChange={(e) => handleChange('hotel_tagline', e.target.value)}
                       required
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function AdminSettingsPage() {
                     onChange={(e) => handleChange('hotel_description', e.target.value)}
                     required
                     rows={4}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
                   />
                   <p className="text-[10px] font-mono text-muted-foreground dark:text-zinc-500">Displayed on the guest digital room terminal and reservation receipts.</p>
                 </div>
@@ -180,7 +180,7 @@ export default function AdminSettingsPage() {
                         value={formData.hotel_email} 
                         onChange={(e) => handleChange('hotel_email', e.target.value)}
                         required
-                        className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 pl-9 pr-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                        className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 pl-9 pr-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                       />
                     </div>
                   </div>
@@ -192,7 +192,7 @@ export default function AdminSettingsPage() {
                         value={formData.hotel_phone} 
                         onChange={(e) => handleChange('hotel_phone', e.target.value)}
                         required
-                        className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 pl-9 pr-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                        className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 pl-9 pr-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                       />
                     </div>
                   </div>
@@ -207,7 +207,7 @@ export default function AdminSettingsPage() {
                       onChange={(e) => handleChange('hotel_address', e.target.value)}
                       required
                       rows={2}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg pl-9 pt-2 pr-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg pl-9 pt-2 pr-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
                     />
                   </div>
                 </div>
@@ -218,7 +218,7 @@ export default function AdminSettingsPage() {
                     <input 
                       value={formData.hotel_latitude} 
                       onChange={(e) => handleChange('hotel_latitude', e.target.value)}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -226,7 +226,7 @@ export default function AdminSettingsPage() {
                     <input 
                       value={formData.hotel_longitude} 
                       onChange={(e) => handleChange('hotel_longitude', e.target.value)}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export default function AdminSettingsPage() {
                     value={formData.hotel_map_url || ''} 
                     onChange={(e) => handleChange('hotel_map_url', e.target.value)}
                     placeholder="https://maps.google.com/maps?q=..."
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                   />
                   <p className="text-[10px] font-mono text-muted-foreground dark:text-zinc-500">Leave blank to automatically render map tiles from geodetic coordinates.</p>
                 </div>
@@ -266,7 +266,7 @@ export default function AdminSettingsPage() {
                       type="time"
                       value={formData.check_in_time} 
                       onChange={(e) => handleChange('check_in_time', e.target.value)}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -275,7 +275,7 @@ export default function AdminSettingsPage() {
                       type="time"
                       value={formData.check_out_time} 
                       onChange={(e) => handleChange('check_out_time', e.target.value)}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                 </div>
@@ -304,7 +304,7 @@ export default function AdminSettingsPage() {
                       value={formData.hotel_founded} 
                       onChange={(e) => handleChange('hotel_founded', e.target.value)}
                       placeholder="e.g. 1985"
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg h-9 px-3.5 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                     />
                   </div>
                   <div className="md:col-span-3 space-y-1.5">
@@ -313,7 +313,7 @@ export default function AdminSettingsPage() {
                       value={formData.hotel_story} 
                       onChange={(e) => handleChange('hotel_story', e.target.value)}
                       rows={3}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
                     />
                   </div>
                 </div>
@@ -324,7 +324,7 @@ export default function AdminSettingsPage() {
                     onChange={(e) => handleChange('hotel_milestones', e.target.value)}
                     rows={4}
                     placeholder="2010 - Expansion of East Wing&#10;2015 - Five Star Certification"
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-3 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono resize-y"
                   />
                 </div>
               </CardContent>

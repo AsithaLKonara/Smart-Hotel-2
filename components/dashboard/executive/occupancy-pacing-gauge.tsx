@@ -49,7 +49,7 @@ export function OccupancyPacingGauge({ current, target, forecast, className }: O
             className="absolute top-0 bottom-0 w-0.5 bg-foreground/40 dark:bg-white/40 z-20 shadow-[0_0_10px_rgba(255,255,255,0.5)]"
             style={{ left: '100%' }}
           >
-            <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-black text-muted-foreground dark:text-white/40 uppercase">Budget</div>
+            <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[11px] font-black text-muted-foreground dark:text-white/40 uppercase">Budget</div>
           </div>
 
           {/* Current Progress */}
@@ -84,13 +84,13 @@ export function OccupancyPacingGauge({ current, target, forecast, className }: O
 
       <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border dark:border-white/5">
         <div className="p-3 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5 space-y-1">
-          <div className="flex items-center gap-2 text-[9px] font-black text-muted-foreground dark:text-white/40 uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-[11px] font-black text-muted-foreground dark:text-white/40 uppercase tracking-wider">
             <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Confidence
           </div>
           <div className="text-sm font-serif font-bold text-foreground dark:text-white">94.2%</div>
         </div>
         <div className="p-3 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5 space-y-1">
-          <div className="flex items-center gap-2 text-[9px] font-black text-muted-foreground dark:text-white/40 uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-[11px] font-black text-muted-foreground dark:text-white/40 uppercase tracking-wider">
             <TrendingUp className="w-3 h-3 text-primary" /> Velocity
           </div>
           <div className="text-sm font-serif font-bold text-foreground dark:text-white">+2.4% / Day</div>

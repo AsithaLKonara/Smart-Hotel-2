@@ -29,6 +29,7 @@ function AdminDashboardContent() {
   const {
     data: dashboardData,
     isLoading,
+    error,
     mutate: refetch,
   } = useApi('/api/analytics/dashboard')
 
@@ -42,15 +43,30 @@ function AdminDashboardContent() {
 
   if (status === 'loading' || isLoading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <PremiumSpinner size="lg" text="Loading Command Deck..." />
-      </div>
+      <AdminPageShell
+        title="Admin Command Deck"
+        subtitle="High-level revenue tracking, operational telemetry, and property-wide governance."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8 animate-pulse">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-36 rounded-2xl bg-muted/60 dark:bg-[#121417] border border-border dark:border-[#1E2227]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-pulse">
+          <div className="lg:col-span-2 h-80 rounded-2xl bg-muted/60 dark:bg-[#121417] border border-border dark:border-[#1E2227]" />
+          <div className="h-80 rounded-2xl bg-muted/60 dark:bg-[#121417] border border-border dark:border-[#1E2227]" />
+        </div>
+      </AdminPageShell>
     )
   }
 
   const summary = dashboardData?.summary || {}
   const recentBookings = dashboardData?.recentActivity?.bookings || []
   const occupancyRate = Number(summary.occupancyRate || 0)
+  const totalStaff = dashboardData?.guestStats?.totalStaff ?? 0
+  const revenueGrowth = summary.revenueGrowthRate as number | null | undefined
+  const bookingGrowth = summary.bookingGrowthRate as number | null | undefined
+  const serviceScore = summary.serviceScore as number | null | undefined
 
   // Dynamic Occupancy Load Color: < 60% Blue, 60-85% Amber, > 85% Rose
   const getOccupancyBarColor = (rate: number) => {
@@ -65,10 +81,21 @@ function AdminDashboardContent() {
       subtitle="High-level revenue tracking, operational telemetry, and property-wide governance."
       onRefresh={() => refetch()}
     >
-      <EmployeeTimeClock />
+      {error && (
+        <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-4 text-xs text-rose-600 dark:text-rose-400">
+          <span>Unable to load live command-deck telemetry. Please retry or check database connectivity.</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-semibold shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* KPI Metrics Matrix (Section 4.D) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
         {/* KPI 1: Total Revenue */}
         <div className="p-5 rounded-2xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-sm group">
           <div>
@@ -76,8 +103,19 @@ function AdminDashboardContent() {
               <span className="text-xs font-semibold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider">
                 Total Revenue
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20">
-                +14.2% MoM
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono",
+                  revenueGrowth === null || revenueGrowth === undefined
+                    ? "text-muted-foreground bg-muted/40 border-border"
+                    : revenueGrowth >= 0
+                      ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                      : "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20"
+                )}
+              >
+                {revenueGrowth === null || revenueGrowth === undefined
+                  ? 'Month to Date'
+                  : `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth}% MoM`}
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-foreground dark:text-white font-mono tracking-tight">
@@ -88,7 +126,7 @@ function AdminDashboardContent() {
             </p>
           </div>
           <div className="pt-2 mt-4 border-t border-border dark:border-[#1C2025] text-[11px] text-muted-foreground dark:text-zinc-500 font-mono">
-            Audited against active ledger
+            Today: {formatCurrency(summary.todayRevenue || 0)}
           </div>
         </div>
 
@@ -99,8 +137,19 @@ function AdminDashboardContent() {
               <span className="text-xs font-semibold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider">
                 Total Bookings
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20">
-                +8.5%
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono",
+                  bookingGrowth === null || bookingGrowth === undefined
+                    ? "text-muted-foreground bg-muted/40 border-border"
+                    : bookingGrowth >= 0
+                      ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                      : "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20"
+                )}
+              >
+                {bookingGrowth === null || bookingGrowth === undefined
+                  ? `${summary.todayBookings || 0} Today`
+                  : `${bookingGrowth >= 0 ? '+' : ''}${bookingGrowth}% MoM`}
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-foreground dark:text-white font-mono tracking-tight">
@@ -111,7 +160,7 @@ function AdminDashboardContent() {
             </p>
           </div>
           <div className="pt-2 mt-4 border-t border-border dark:border-[#1C2025] text-[11px] text-muted-foreground dark:text-zinc-500 font-mono">
-            Direct PMS & Channel sync
+            Avg value: {formatCurrency(summary.avgBookingValue || 0)}
           </div>
         </div>
 
@@ -123,7 +172,7 @@ function AdminDashboardContent() {
                 Occupancy Rate
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20">
-                Live Capacity
+                {summary.occupiedRooms ?? 0}/{summary.totalRooms ?? 0} Rooms
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-foreground dark:text-white font-mono tracking-tight">
@@ -153,20 +202,28 @@ function AdminDashboardContent() {
                 Service Score
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border font-mono text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20">
-                Top Tier
+                {serviceScore !== null && serviceScore !== undefined
+                  ? serviceScore >= 85
+                    ? 'Top Tier'
+                    : 'Guest Rating'
+                  : 'No Reviews'}
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-foreground dark:text-white font-mono tracking-tight">
-              {summary.serviceScore ?? 0}%
+              {serviceScore !== null && serviceScore !== undefined ? `${serviceScore}%` : '—'}
             </div>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 font-medium mt-1.5">
               Guest satisfaction telemetry
             </p>
           </div>
           <div className="pt-2 mt-4 border-t border-border dark:border-[#1C2025] text-[11px] text-muted-foreground dark:text-zinc-500 font-mono">
-            Evaluated across 14 checkpoints
+            {serviceScore !== null && serviceScore !== undefined ? 'Based on guest feedback ratings' : 'Awaiting verified guest feedback'}
           </div>
         </div>
+      </div>
+
+      <div className="mb-8">
+        <EmployeeTimeClock />
       </div>
 
       {/* Main Grid: Activity Stream & Operational Modules */}
@@ -270,8 +327,8 @@ function AdminDashboardContent() {
                   </p>
                 </div>
                 <button 
-                  onClick={() => router.push('/admin/complaints')}
-                  className="px-3.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-semibold transition-colors shrink-0"
+                  onClick={() => router.push('/admin/incidents')}
+                  className="px-3.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Resolve Now
                 </button>
@@ -305,15 +362,27 @@ function AdminDashboardContent() {
               <div className="flex items-center justify-between p-3.5 bg-muted/40 dark:bg-[#141619] rounded-xl border border-border dark:border-[#1E2227]">
                 <div>
                   <p className="text-xs font-semibold text-foreground dark:text-white font-mono">
-                    {dashboardData?.guestStats?.totalStaff ?? 0} Staff Active
+                    {totalStaff} Staff Active
                   </p>
-                  <p className="text-[10px] text-muted-foreground dark:text-zinc-500 font-mono mt-0.5">
-                    All duty sectors nominal
+                  <p className="text-[11px] text-muted-foreground dark:text-zinc-500 font-mono mt-0.5">
+                    {totalStaff > 0 ? 'All duty sectors nominal' : 'No active staff clocked on'}
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                  <span>Online</span>
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-mono",
+                    totalStaff > 0
+                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                      : "bg-muted border-border text-muted-foreground"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "w-1.5 h-1.5 rounded-full",
+                      totalStaff > 0 ? "bg-emerald-500 dark:bg-emerald-400" : "bg-zinc-400"
+                    )}
+                  />
+                  <span>{totalStaff > 0 ? 'Online' : 'Standby'}</span>
                 </div>
               </div>
 
@@ -356,8 +425,8 @@ function AdminDashboardContent() {
               </button>
 
               <button 
-                onClick={() => router.push('/admin/ota')}
-                className="w-full flex items-center justify-between p-3 rounded-lg bg-transparent hover:bg-muted/50 dark:hover:bg-[#16181B] border border-transparent hover:border-border dark:hover:border-[#2B3037] text-muted-foreground hover:text-foreground dark:text-zinc-400 dark:hover:text-white text-xs transition-colors group"
+                onClick={() => router.push('/admin/integrations/channel-manager')}
+                className="w-full flex items-center justify-between p-3 rounded-lg bg-transparent hover:bg-muted/50 dark:hover:bg-[#16181B] border border-transparent hover:border-border dark:hover:border-[#2B3037] text-muted-foreground hover:text-foreground dark:text-zinc-400 dark:hover:text-white text-xs transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="font-medium">OTA Channel Synchronizer</span>
                 <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground dark:text-zinc-500 dark:group-hover:text-white transition-colors" />

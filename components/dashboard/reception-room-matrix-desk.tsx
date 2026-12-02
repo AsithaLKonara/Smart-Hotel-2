@@ -207,21 +207,21 @@ export function ReceptionRoomMatrixDesk({
     <div className="flex flex-col h-full space-y-4">
       {/* 1. Header & Temporal Context Bar (Rendered only when not lifted to parent) */}
       {!hideHeader && (
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl p-4 backdrop-blur-md">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary">
                 <SlidersHorizontal className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-base font-serif font-bold text-white flex items-center gap-2">
+                <div className="text-base font-serif font-bold text-foreground dark:text-white flex items-center gap-2">
                   <span>Room Matrix</span>
-                  <Badge variant="outline" className="text-[10px] border-white/10 text-white/50 px-2 py-0.5">
+                  <Badge variant="outline" className="text-[11px] border-border dark:border-white/10 text-muted-foreground dark:text-zinc-400 px-2 py-0.5">
                     {rooms.length} Units
                   </Badge>
                 </div>
-                <div className="text-[11px] text-white/40 mt-0.5">
-                  Physical floor layout & live occupancy
+                <div className="text-xs text-muted-foreground dark:text-zinc-400 mt-0.5">
+                  Physical floor layout &amp; live occupancy
                 </div>
               </div>
             </div>
@@ -229,20 +229,20 @@ export function ReceptionRoomMatrixDesk({
             {/* Temporal Status Badge */}
             <div className="flex items-center gap-2">
               {isDateToday ? (
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 text-[10px] px-2.5 py-1">
-                  ● Live Real-Time
+                <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 text-[11px] px-2.5 py-1">
+                  Live Real-Time
                 </Badge>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <Badge variant="outline" className="border-amber-500/30 text-amber-300 bg-amber-500/10 text-[10px] px-2.5 py-1">
-                    📅 Projected: {format(selectedDate, 'MMM dd')}
+                  <Badge variant="outline" className="border-amber-500/30 text-amber-600 dark:text-amber-300 bg-amber-500/10 text-[11px] px-2.5 py-1">
+                    Projected: {format(selectedDate, 'MMM dd')}
                   </Badge>
                   {onResetDateToToday && (
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={onResetDateToToday}
-                      className="h-7 px-2 text-[10px] text-white/50 hover:text-white"
+                      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground dark:text-zinc-400 dark:hover:text-white"
                     >
                       <RotateCcw className="w-3 h-3 mr-1" /> Today
                     </Button>
@@ -257,7 +257,7 @@ export function ReceptionRoomMatrixDesk({
       {/* 2. Floors & Rooms Grid Container */}
       <div className="flex-1 overflow-y-auto space-y-6 pr-1 custom-scrollbar">
         {floors.length === 0 ? (
-          <div className="py-12 text-center text-xs text-white/40 bg-white/[0.02] border border-white/5 rounded-2xl">
+          <div className="py-12 text-center text-xs text-muted-foreground dark:text-zinc-400 bg-muted/30 dark:bg-white/[0.02] border border-border dark:border-white/5 rounded-2xl">
             No rooms match the current search or filter criteria.
           </div>
         ) : (
@@ -265,11 +265,11 @@ export function ReceptionRoomMatrixDesk({
             <div key={floor} className="space-y-3">
               {/* Floor Header Bar */}
               <div className="flex items-center gap-3">
-                <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.25em]">
+                <span className="text-[11px] font-bold text-muted-foreground dark:text-zinc-400 uppercase tracking-[0.2em]">
                   Floor {floor}
                 </span>
-                <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
-                <span className="text-[10px] text-white/30 font-mono">
+                <div className="h-px flex-1 bg-gradient-to-r from-border dark:from-white/10 to-transparent" />
+                <span className="text-[11px] text-muted-foreground dark:text-zinc-400 font-mono">
                   {roomsByFloor[floor]?.length || 0} Rooms
                 </span>
               </div>
@@ -285,16 +285,25 @@ export function ReceptionRoomMatrixDesk({
                     return (
                       <motion.div
                         key={room.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Inspect room ${room.number} (${config.label})`}
                         layout
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.15, delay: idx * 0.01 }}
                         onClick={() => onSelectRoom(room)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            onSelectRoom(room)
+                          }
+                        }}
                         data-testid="room-card"
                         data-room-number={room.number}
                         className={cn(
-                          "group relative p-3.5 border cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-[124px] rounded-2xl select-none",
+                          "group relative p-3.5 border cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-[124px] rounded-2xl select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           config.color,
                           isSelected
                             ? "ring-1 ring-border dark:ring-[#2B3037] border-primary/50 shadow-sm scale-[1.02] bg-muted/60 dark:bg-[#181A1D]"
@@ -307,7 +316,7 @@ export function ReceptionRoomMatrixDesk({
                             <span className="text-xl font-black font-mono tracking-tight text-foreground dark:text-white group-hover:text-primary transition-colors">
                               {room.number}
                             </span>
-                            <span className="text-[9px] uppercase tracking-wider text-muted-foreground dark:text-zinc-500 font-semibold truncate max-w-[85px] text-right">
+                            <span className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-zinc-500 font-semibold truncate max-w-[85px] text-right">
                               {room.type}
                             </span>
                           </div>
@@ -327,14 +336,14 @@ export function ReceptionRoomMatrixDesk({
                         {/* Bottom: Status Pill & Action */}
                         <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-border dark:border-[#1C2025]">
                           <span className={cn(
-                            "text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-md flex items-center gap-1 border shrink-0",
+                            "text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-md flex items-center gap-1 border shrink-0",
                             config.badge
                           )}>
                             <StatusIcon className="w-2.5 h-2.5" />
                             {config.label}
                           </span>
 
-                          <span className="text-[9px] text-zinc-500 group-hover:text-zinc-300 transition-colors flex items-center gap-0.5 shrink-0">
+                          <span className="text-[11px] text-zinc-500 group-hover:text-zinc-300 transition-colors flex items-center gap-0.5 shrink-0">
                             Action
                             <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                           </span>

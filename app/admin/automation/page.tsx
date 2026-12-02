@@ -190,7 +190,7 @@ export default function WorkflowAutomationBuilder() {
                     value={ruleName} 
                     onChange={e => setRuleName(e.target.value)}
                     placeholder="e.g. Clean Room on Checkout"
-                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-3 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-purple-500"
                     required
                   />
                 </div>
@@ -203,7 +203,7 @@ export default function WorkflowAutomationBuilder() {
 
                   {/* 1. Trigger Node */}
                   <div className="p-3 bg-purple-500/10 dark:bg-purple-950/40 border border-purple-500/30 rounded text-center w-full md:w-[150px]">
-                    <span className="text-[8px] uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 block mb-1">1. TRIGGER EVENT</span>
+                    <span className="text-[11px] uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 block mb-1">1. TRIGGER EVENT</span>
                     <strong className="text-[10px] text-foreground dark:text-white truncate block">{selectedTrigger}</strong>
                   </div>
 
@@ -211,7 +211,7 @@ export default function WorkflowAutomationBuilder() {
 
                   {/* 2. Condition Node */}
                   <div className="p-3 bg-indigo-500/10 dark:bg-indigo-950/40 border border-indigo-500/30 rounded text-center w-full md:w-[150px]">
-                    <span className="text-[8px] uppercase font-bold tracking-widest text-indigo-600 dark:text-indigo-400 block mb-1">2. PARAM FILTER</span>
+                    <span className="text-[11px] uppercase font-bold tracking-widest text-indigo-600 dark:text-indigo-400 block mb-1">2. PARAM FILTER</span>
                     <strong className="text-[10px] text-foreground dark:text-white truncate block">{conditionField} = {conditionValue}</strong>
                   </div>
 
@@ -219,7 +219,7 @@ export default function WorkflowAutomationBuilder() {
 
                   {/* 3. Action Node */}
                   <div className="p-3 bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/30 rounded text-center w-full md:w-[150px]">
-                    <span className="text-[8px] uppercase font-bold tracking-widest text-emerald-600 dark:text-emerald-400 block mb-1">3. TARGET ACTION</span>
+                    <span className="text-[11px] uppercase font-bold tracking-widest text-emerald-600 dark:text-emerald-400 block mb-1">3. TARGET ACTION</span>
                     <strong className="text-[10px] text-foreground dark:text-white truncate block">{selectedAction}</strong>
                   </div>
 
@@ -234,7 +234,7 @@ export default function WorkflowAutomationBuilder() {
                     <select 
                       value={selectedTrigger} 
                       onChange={e => setSelectedTrigger(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus:outline-none"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="GUEST_CHECKOUT" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Guest Checkout</option>
                       <option value="BOOKING_CREATED" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Booking Created</option>
@@ -249,7 +249,7 @@ export default function WorkflowAutomationBuilder() {
                     <select 
                       value={conditionField} 
                       onChange={e => setConditionField(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus:outline-none"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="roomType" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Room Class</option>
                       <option value="guestClass" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Guest Level</option>
@@ -264,7 +264,7 @@ export default function WorkflowAutomationBuilder() {
                     <select 
                       value={conditionValue} 
                       onChange={e => setConditionValue(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus:outline-none"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="PRESIDENTIAL" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">PRESIDENTIAL</option>
                       <option value="VIP" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">VIP</option>
@@ -284,7 +284,7 @@ export default function WorkflowAutomationBuilder() {
                     <select 
                       value={selectedAction} 
                       onChange={e => setSelectedAction(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus:outline-none"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="AUTO_ASSIGN_HOUSEKEEPING" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Auto Clean Assign</option>
                       <option value="ESCALATE_SMS_ALERT" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Escalate SMS Dispatch</option>
@@ -300,7 +300,7 @@ export default function WorkflowAutomationBuilder() {
                       value={actionTarget} 
                       onChange={e => setActionTarget(e.target.value)}
                       placeholder="e.g. Senior Floor Cleaner Queue"
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus:outline-none"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-purple-900/30 text-xs text-foreground dark:text-slate-200 p-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
 
@@ -341,13 +341,13 @@ export default function WorkflowAutomationBuilder() {
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <strong className="text-foreground dark:text-slate-200 text-sm truncate block">{rule.name}</strong>
-                        {!rule.active && <Badge variant="outline" className="text-[8px] text-muted-foreground dark:text-slate-600 border-border dark:border-slate-800">Inactive</Badge>}
+                        {!rule.active && <Badge variant="outline" className="text-[11px] text-muted-foreground dark:text-slate-600 border-border dark:border-slate-800">Inactive</Badge>}
                       </div>
                       
                       <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground dark:text-slate-400 font-mono">
-                        <Badge variant="outline" className="text-[8px] text-purple-600 dark:text-purple-400 border-purple-500/20">{rule.trigger}</Badge>
+                        <Badge variant="outline" className="text-[11px] text-purple-600 dark:text-purple-400 border-purple-500/20">{rule.trigger}</Badge>
                         <ArrowRight className="w-3 h-3" />
-                        <Badge variant="outline" className="text-[8px] text-emerald-600 dark:text-emerald-400 border-emerald-500/20">{rule.action}</Badge>
+                        <Badge variant="outline" className="text-[11px] text-emerald-600 dark:text-emerald-400 border-emerald-500/20">{rule.action}</Badge>
                       </div>
 
                       <div className="flex items-center gap-3 text-[10px] text-muted-foreground dark:text-slate-500">

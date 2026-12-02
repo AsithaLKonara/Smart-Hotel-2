@@ -58,14 +58,14 @@ export function GuestConciergeIsland({
                 <div className="flex items-start justify-between relative z-10">
                   <div>
                     <h4 className="font-serif font-bold text-lg text-foreground dark:text-white">SmartHotel OS</h4>
-                    <span className="text-[9px] uppercase tracking-[0.2em] text-primary font-black">Digital Sanctuary Key</span>
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-primary font-black">Digital Sanctuary Key</span>
                   </div>
                   <ShieldCheck className={cn("w-7 h-7 transition-all duration-500", isSuccess ? "text-emerald-500 scale-125" : "text-muted-foreground/30")} />
                 </div>
 
                 <div className="relative z-10 flex items-center justify-between">
                   <div>
-                    <span className="text-[9px] text-muted-foreground uppercase tracking-[0.2em] font-black">ACTIVE SUITE</span>
+                    <span className="text-[11px] text-muted-foreground uppercase tracking-[0.2em] font-black">ACTIVE SUITE</span>
                     <h3 className="text-4xl font-serif font-bold text-foreground dark:text-white tracking-tighter">{roomNumber}</h3>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-black mt-2">{guestName}</p>
                   </div>

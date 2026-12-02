@@ -25,7 +25,7 @@ export function useHotkeys() {
             break
           case 'f': // Alt+F -> Folios
             e.preventDefault()
-            router.push('/admin/accounting/invoices')
+            router.push('/admin/accounting/folios')
             break
           case 'h': // Alt+H -> Housekeeping
             e.preventDefault()
@@ -33,11 +33,11 @@ export function useHotkeys() {
             break
           case 'b': // Alt+B -> Bookings
             e.preventDefault()
-            router.push('/admin/receptionist?view=bookings')
+            router.push('/admin/bookings')
             break
-          case 'n': // Alt+N -> New Reservation
+          case 'n': // Alt+N -> New Reservation (CRO)
             e.preventDefault()
-            router.push('/admin/receptionist')
+            router.push('/admin/cro')
             break
         }
       }

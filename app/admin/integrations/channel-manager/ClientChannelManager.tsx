@@ -542,7 +542,7 @@ export default function ClientChannelManager({
                   <select 
                     value={formData.providerCode} 
                     onChange={e => setFormData({...formData, providerCode: e.target.value})}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500"
                   >
                     <option value="BOOKING_COM">Booking.com</option>
                     <option value="EXPEDIA">Expedia</option>
@@ -555,7 +555,7 @@ export default function ClientChannelManager({
                   <select 
                     value={formData.propertyId} 
                     onChange={e => setFormData({...formData, propertyId: e.target.value})}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500"
                   >
                     {properties.map(p => (
                       <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
@@ -572,7 +572,7 @@ export default function ClientChannelManager({
                     value={formData.clientId} 
                     onChange={e => setFormData({...formData, clientId: e.target.value})} 
                     placeholder={formData.providerCode === 'AGODA' ? 'e.g. agoda_client_id' : 'e.g. bcom_hotel_74829'} 
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -580,7 +580,7 @@ export default function ClientChannelManager({
                   <select 
                     value={formData.environment} 
                     onChange={e => setFormData({...formData, environment: e.target.value})} 
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
                   >
                     <option value="PRODUCTION">Production (Live Inventory & Bookings)</option>
                     <option value="TEST">Sandbox / Test (Demand API Sandbox)</option>
@@ -596,7 +596,7 @@ export default function ClientChannelManager({
                     value={formData.affiliateId} 
                     onChange={e => setFormData({...formData, affiliateId: e.target.value})} 
                     placeholder={formData.providerCode === 'AGODA' ? 'e.g. 61027' : 'e.g. 3849201'} 
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -609,7 +609,7 @@ export default function ClientChannelManager({
                     value={formData.clientSecret} 
                     onChange={e => setFormData({...formData, clientSecret: e.target.value})} 
                     placeholder="••••••••••••" 
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-foreground dark:text-white text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
                   />
                 </div>
               </div>
@@ -680,7 +680,7 @@ function RoomMappingRow({
             setIsDirty(true);
           }} 
           placeholder="e.g. BCOM_DELUXE_01" 
-          className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1.5 text-xs text-foreground dark:text-white font-mono w-44 focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+          className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1.5 text-xs text-foreground dark:text-white font-mono w-44 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
         />
       </td>
       <td className="p-3.5">
@@ -691,7 +691,7 @@ function RoomMappingRow({
             setIsDirty(true);
           }} 
           placeholder="e.g. BAR_RATE" 
-          className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1.5 text-xs text-foreground dark:text-white font-mono w-36 focus:outline-none focus:border-ring dark:focus:border-zinc-500" 
+          className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1.5 text-xs text-foreground dark:text-white font-mono w-36 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500" 
         />
       </td>
       <td className="p-3.5 text-center">

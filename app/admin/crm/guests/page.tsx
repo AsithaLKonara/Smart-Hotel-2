@@ -23,9 +23,12 @@ import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import toast from 'react-hot-toast'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useProperty } from '@/contexts/property-context'
+import { useLuxuryConfirm } from '@/components/ui/luxury-confirm-dialog'
+import { useTableSort, useTablePagination, SortableHeader, TablePagination } from '@/components/ui/data-table-controls'
 
 export default function GuestCRMPage() {
   const { activePropertyId, properties } = useProperty()
+  const confirm = useLuxuryConfirm()
   const [activeTab, setActiveTab] = useState<'PROFILES' | 'DEDUPLICATION' | 'SECURITY'>('PROFILES')
 
   // Directory State
@@ -57,6 +60,20 @@ export default function GuestCRMPage() {
   const [secResult, setSecResult] = useState<any | null>(null)
   const [secLoading, setSecLoading] = useState(false)
   const [secReason, setSecReason] = useState('')
+
+  const {
+    sortKey: guestSortKey,
+    sortDir: guestSortDir,
+    toggleSort: toggleGuestSort,
+    sortedItems: sortedGuests,
+  } = useTableSort(guests, (g, key) => {
+    if (key === 'name') return g.name || ''
+    if (key === 'vipStatus') return g.vipStatus || ''
+    if (key === 'stays') return Number(g.guestHistory?.totalStays || 0)
+    if (key === 'spend') return Number(g.guestHistory?.totalSpend || 0)
+    return ''
+  })
+  const guestPagination = useTablePagination(sortedGuests, 15)
 
   const fetchGuests = useCallback(async () => {
     setLoading(true)
@@ -216,6 +233,13 @@ export default function GuestCRMPage() {
   }
 
   const handleMergeDuplicate = async (primaryId: string, secondaryId: string) => {
+    const approved = await confirm({
+      title: 'Merge Guest Profiles',
+      description: 'This atomically merges the duplicate profile bookings, folios, and loyalty history into the Golden Record. This cannot be undone.',
+      confirmText: 'Merge Records',
+      variant: 'danger',
+    })
+    if (!approved) return
     setMergingId(secondaryId)
     try {
       const res = await fetch('/api/crm/deduplication', {
@@ -266,6 +290,15 @@ export default function GuestCRMPage() {
       toast.error('Select an active property first')
       return
     }
+    if (action === 'FLAG') {
+      const approved = await confirm({
+        title: 'Flag Guest on Chain Blacklist',
+        description: `Flagging ${secResult.guest.name || 'this guest'} restricts bookings and alerts front desks across all properties.`,
+        confirmText: 'Flag Blacklist',
+        variant: 'danger',
+      })
+      if (!approved) return
+    }
     try {
       const res = await fetch('/api/crm/security-alerts', {
         method: 'POST',
@@ -302,10 +335,10 @@ export default function GuestCRMPage() {
       subtitle="Manage guest relationships, loyalty tiers, golden-record deduplication & chain security alerts."
       onRefresh={activeTab === 'DEDUPLICATION' ? fetchDuplicates : fetchGuests}
       actions={
-        <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1">
+        <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1 overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab('PROFILES')}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+            className={`px-3 py-1.5 rounded-md text-xs font-mono transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'PROFILES'
                 ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
                 : 'text-muted-foreground dark:text-zinc-400'
@@ -315,7 +348,7 @@ export default function GuestCRMPage() {
           </button>
           <button
             onClick={() => setActiveTab('DEDUPLICATION')}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-mono transition whitespace-nowrap flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'DEDUPLICATION'
                 ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
                 : 'text-muted-foreground dark:text-zinc-400'
@@ -325,7 +358,7 @@ export default function GuestCRMPage() {
           </button>
           <button
             onClick={() => setActiveTab('SECURITY')}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-mono transition whitespace-nowrap flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'SECURITY'
                 ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
                 : 'text-muted-foreground dark:text-zinc-400'
@@ -345,7 +378,7 @@ export default function GuestCRMPage() {
                 placeholder="Search guests by name, email, or guest ID..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-card dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3.5 py-2 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono transition-all shadow-sm"
+                className="w-full bg-card dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono transition-all shadow-sm"
               />
             </div>
             <button
@@ -366,33 +399,38 @@ export default function GuestCRMPage() {
             </div>
           ) : (
             <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">
                     <tr>
-                      <th className="p-3.5">Guest Profile</th>
-                      <th className="p-3.5">Loyalty Tier</th>
-                      <th className="p-3.5">Total Stays</th>
-                      <th className="p-3.5">Lifetime Value</th>
-                      <th className="p-3.5 text-right">Account Status</th>
+                      <th className="p-3.5"><SortableHeader label="Guest Profile" sortKey="name" activeKey={guestSortKey} sortDir={guestSortDir} onSort={toggleGuestSort} /></th>
+                      <th className="p-3.5"><SortableHeader label="Loyalty Tier" sortKey="vipStatus" activeKey={guestSortKey} sortDir={guestSortDir} onSort={toggleGuestSort} /></th>
+                      <th className="p-3.5"><SortableHeader label="Total Stays" sortKey="stays" activeKey={guestSortKey} sortDir={guestSortDir} onSort={toggleGuestSort} /></th>
+                      <th className="p-3.5"><SortableHeader label="Lifetime Value" sortKey="spend" activeKey={guestSortKey} sortDir={guestSortDir} onSort={toggleGuestSort} /></th>
+                      <th className="p-3.5 text-right">Account Status & Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border dark:divide-[#1E2227]">
-                    {guests.map((guest: any) => (
+                    {guestPagination.paginatedItems.map((guest: any) => (
                       <tr
                         key={guest.id}
-                        onClick={() => openGuestProfile(guest)}
-                        className="hover:bg-muted/40 dark:hover:bg-[#16181B] cursor-pointer transition-colors group"
+                        className="hover:bg-muted/40 dark:hover:bg-[#16181B] transition-colors group"
                       >
                         <td className="p-3.5">
-                          <p className="font-semibold text-foreground dark:text-zinc-100 group-hover:text-primary dark:group-hover:text-white transition-colors">
-                            {guest.name}
-                          </p>
-                          <p className="text-[11px] font-mono text-muted-foreground dark:text-zinc-400">{guest.email}</p>
+                          <button
+                            type="button"
+                            onClick={() => openGuestProfile(guest)}
+                            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                          >
+                            <span className="block font-semibold text-foreground dark:text-zinc-100 group-hover:text-primary dark:group-hover:text-white transition-colors">
+                              {guest.name}
+                            </span>
+                            <span className="block text-[11px] font-mono text-muted-foreground dark:text-zinc-400">{guest.email}</span>
+                          </button>
                         </td>
                         <td className="p-3.5">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium ${
                               guest.vipStatus !== 'STANDARD'
                                 ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
                                 : 'bg-muted dark:bg-[#181A1D] text-muted-foreground dark:text-zinc-400 border border-border dark:border-[#2B3037]'
@@ -408,15 +446,24 @@ export default function GuestCRMPage() {
                           ${(guest.guestHistory?.totalSpend || 0).toFixed(2)}
                         </td>
                         <td className="p-3.5 text-right">
-                          {guest.blacklistStatus ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                              <Ban className="w-3 h-3" /> BLACKLISTED
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              <UserCheck className="w-3 h-3" /> ACTIVE
-                            </span>
-                          )}
+                          <div className="inline-flex items-center gap-2 justify-end">
+                            {guest.blacklistStatus ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                                <Ban className="w-3 h-3" /> BLACKLISTED
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <UserCheck className="w-3 h-3" /> ACTIVE
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openGuestProfile(guest)}
+                              className="px-2.5 py-1 rounded-md border border-border dark:border-[#2B3037] bg-muted/40 dark:bg-[#181A1D] hover:bg-muted text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              Inspect
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -430,6 +477,13 @@ export default function GuestCRMPage() {
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                totalItems={sortedGuests.length}
+                page={guestPagination.page}
+                pageSize={guestPagination.pageSize}
+                onPageChange={guestPagination.setPage}
+                onPageSizeChange={guestPagination.setPageSize}
+              />
             </div>
           )}
         </>
@@ -592,10 +646,10 @@ export default function GuestCRMPage() {
               <div className="space-y-5 text-foreground dark:text-zinc-100">
                 <div className="flex justify-between items-start border-b border-border dark:border-[#1E2227] pb-4">
                   <div>
-                    <h2 className="text-base font-semibold text-foreground dark:text-zinc-100">{selectedGuest.name}</h2>
-                    <p className="text-xs font-mono text-muted-foreground dark:text-zinc-400 mt-0.5">
+                    <Dialog.Title className="text-base font-semibold text-foreground dark:text-zinc-100">{selectedGuest.name}</Dialog.Title>
+                    <Dialog.Description className="text-xs font-mono text-muted-foreground dark:text-zinc-400 mt-0.5">
                       {selectedGuest.email} {selectedGuest.phone ? `• ${selectedGuest.phone}` : ''}
-                    </p>
+                    </Dialog.Description>
                   </div>
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
@@ -700,7 +754,7 @@ export default function GuestCRMPage() {
                         Loyalty Tier
                       </label>
                       <select
-                        className="w-full bg-card dark:bg-[#121417] border border-border dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-zinc-100 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono shadow-sm"
+                        className="w-full bg-card dark:bg-[#121417] border border-border dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono shadow-sm"
                         value={editVip}
                         onChange={(e) => setEditVip(e.target.value)}
                       >
@@ -739,7 +793,7 @@ export default function GuestCRMPage() {
                         value={editReason}
                         onChange={(e) => setEditReason(e.target.value)}
                         placeholder="e.g. Caused property damage / unauthorized disturbance during stay..."
-                        className="w-full bg-card dark:bg-[#121417] border border-rose-500/30 text-foreground dark:text-zinc-100 text-xs rounded-lg px-3 py-2 outline-none focus:border-rose-500 font-mono shadow-sm"
+                        className="w-full bg-card dark:bg-[#121417] border border-rose-500/30 text-foreground dark:text-zinc-100 text-xs rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-rose-500 font-mono shadow-sm"
                       />
                     </div>
                   )}

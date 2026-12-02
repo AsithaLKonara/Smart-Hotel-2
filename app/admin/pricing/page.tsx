@@ -23,10 +23,15 @@ import { format, addDays } from 'date-fns'
 import toast from 'react-hot-toast'
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 
 export default function PricingOperations() {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<'RATE_PLANS' | 'CALENDAR' | 'MASTER_PLANS' | 'PARITY_AUDIT' | 'CLUSTER_YIELD'>('RATE_PLANS')
+  const [newPlanModalOpen, setNewPlanModalOpen] = useState(false)
+  const [newPlanForm, setNewPlanForm] = useState({ name: '', roomTypeId: '', baseMultiplier: '1.0' })
+  const [seasonModalRatePlanId, setSeasonModalRatePlanId] = useState<string | null>(null)
+  const [seasonForm, setSeasonForm] = useState({ name: '', multiplier: '1.5' })
   const [parityCity, setParityCity] = useState('')
   const [masterPlanForm, setMasterPlanForm] = useState({ name: '', code: '', baseMultiplier: '1.0', cancelPolicy: 'FLEXIBLE' })
   const [clusterYieldForm, setClusterYieldForm] = useState({
@@ -262,15 +267,12 @@ export default function PricingOperations() {
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs font-mono uppercase tracking-wider h-9"
               onClick={() => {
                 if (roomTypesData?.length > 0) {
-                  const name = prompt('Rate Plan Name (e.g. Non-Refundable):')
-                  if (!name) return
-                  const multiplier = parseFloat(prompt('Base Multiplier (e.g. 0.9 for 10% discount):', '1.0') || '1.0')
-                  createRatePlan.mutate({
-                    name,
+                  setNewPlanForm({
+                    name: '',
                     roomTypeId: roomTypesData[0].id,
-                    baseMultiplier: multiplier,
-                    isDefault: false
+                    baseMultiplier: '1.0',
                   })
+                  setNewPlanModalOpen(true)
                 } else {
                   toast.error("No room types found.")
                 }
@@ -329,16 +331,8 @@ export default function PricingOperations() {
                             size="sm" 
                             className="text-xs text-foreground/80 hover:text-foreground dark:text-zinc-300 dark:hover:text-white hover:bg-muted dark:hover:bg-[#181A1D] h-7 px-2 font-mono" 
                             onClick={() => {
-                              const seasonName = prompt('Season Name (e.g. Summer Peak):')
-                              if(!seasonName) return
-                              const mult = parseFloat(prompt('Season Multiplier (e.g. 1.5):', '1.5') || '1.5')
-                              createSeasonalRate.mutate({
-                                ratePlanId: rp.id,
-                                name: seasonName,
-                                startDate: format(new Date(), 'yyyy-MM-dd'),
-                                endDate: format(addDays(new Date(), 7), 'yyyy-MM-dd'),
-                                multiplier: mult
-                              })
+                              setSeasonForm({ name: '', multiplier: '1.5' })
+                              setSeasonModalRatePlanId(rp.id)
                             }}
                           >
                             <Plus className="w-3 h-3 mr-1" /> Add Season
@@ -416,7 +410,8 @@ export default function PricingOperations() {
             <span className="text-xs text-foreground/80 dark:text-zinc-300 font-mono">Showing projected Base Rates for the default rate plan. Weekends reflect automatic +15% premium.</span>
           </div>
 
-          <div className="grid grid-cols-7 gap-2">
+          <div className="overflow-x-auto">
+          <div className="grid grid-cols-7 gap-2 min-w-[640px]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
               <div key={day} className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground dark:text-zinc-500 py-2 font-mono">
                 {day}
@@ -471,6 +466,7 @@ export default function PricingOperations() {
                 </div>
               )
             })}
+          </div>
           </div>
         </div>
       )}
@@ -718,6 +714,126 @@ export default function PricingOperations() {
           </div>
         </div>
       )}
+      {/* New Rate Plan Dialog */}
+      <Dialog open={newPlanModalOpen} onOpenChange={setNewPlanModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create Rate Plan</DialogTitle>
+            <DialogDescription>Configure base pricing rules and room type multiplier.</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!newPlanForm.name.trim()) return
+              createRatePlan.mutate({
+                name: newPlanForm.name.trim(),
+                roomTypeId: newPlanForm.roomTypeId || roomTypesData?.[0]?.id,
+                baseMultiplier: parseFloat(newPlanForm.baseMultiplier) || 1.0,
+                isDefault: false,
+              })
+              setNewPlanModalOpen(false)
+            }}
+            className="space-y-4 mt-2"
+          >
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Plan Name *</label>
+              <input
+                required
+                value={newPlanForm.name}
+                onChange={(e) => setNewPlanForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="e.g. Non-Refundable"
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Room Type</label>
+                <select
+                  value={newPlanForm.roomTypeId}
+                  onChange={(e) => setNewPlanForm((f) => ({ ...f, roomTypeId: e.target.value }))}
+                  className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {(roomTypesData || []).map((rt: any) => (
+                    <option key={rt.id} value={rt.id}>{rt.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Base Multiplier *</label>
+                <input
+                  type="number"
+                  step="0.05"
+                  min="0.1"
+                  required
+                  value={newPlanForm.baseMultiplier}
+                  onChange={(e) => setNewPlanForm((f) => ({ ...f, baseMultiplier: e.target.value }))}
+                  className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </div>
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setNewPlanModalOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={createRatePlan.isPending}>
+                {createRatePlan.isPending ? 'Creating...' : 'Create Plan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Seasonal Override Dialog */}
+      <Dialog open={Boolean(seasonModalRatePlanId)} onOpenChange={(o) => !o && setSeasonModalRatePlanId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Seasonal Override</DialogTitle>
+            <DialogDescription>Apply a 7-day seasonal multiplier starting today.</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!seasonModalRatePlanId || !seasonForm.name.trim()) return
+              createSeasonalRate.mutate({
+                ratePlanId: seasonModalRatePlanId,
+                name: seasonForm.name.trim(),
+                startDate: format(new Date(), 'yyyy-MM-dd'),
+                endDate: format(addDays(new Date(), 7), 'yyyy-MM-dd'),
+                multiplier: parseFloat(seasonForm.multiplier) || 1.5,
+              })
+              setSeasonModalRatePlanId(null)
+            }}
+            className="space-y-4 mt-2"
+          >
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Season Name *</label>
+              <input
+                required
+                value={seasonForm.name}
+                onChange={(e) => setSeasonForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="e.g. Summer Peak"
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Season Multiplier *</label>
+              <input
+                type="number"
+                step="0.05"
+                min="0.1"
+                required
+                value={seasonForm.multiplier}
+                onChange={(e) => setSeasonForm((f) => ({ ...f, multiplier: e.target.value }))}
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setSeasonModalRatePlanId(null)}>Cancel</Button>
+              <Button type="submit" disabled={createSeasonalRate.isPending}>
+                {createSeasonalRate.isPending ? 'Saving...' : 'Apply Season'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AdminPageShell>
   )
 }

@@ -54,6 +54,9 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterPayment, setFilterPayment] = useState('all')
   const [checkoutDialog, setCheckoutDialog] = useState<{ isOpen: boolean; booking: Booking | null }>({ isOpen: false, booking: null })
+  const [csvImportFile, setCsvImportFile] = useState<File | null>(null)
+  const [csvGroupBlockId, setCsvGroupBlockId] = useState('')
+  const [importingCsv, setImportingCsv] = useState(false)
 
   const handleStatusUpdate = async (bookingId: string, newStatus: string) => {
     try {
@@ -87,22 +90,22 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'CONFIRMED': return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+      case 'CONFIRMED': return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
       case 'CHECKED_IN': return 'bg-primary/10 text-primary border-primary/20'
-      case 'CHECKED_OUT': return 'bg-white/10 text-white/40 border-white/10'
-      case 'CANCELLED': return 'bg-rose-500/10 text-rose-500 border-rose-500/20'
-      default: return 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+      case 'CHECKED_OUT': return 'bg-muted text-muted-foreground border-border'
+      case 'CANCELLED': return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+      default: return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
     }
   }
 
   const getPaymentStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
       case 'paid':
-      case 'completed': return 'text-emerald-500'
-      case 'pending': return 'text-amber-500'
-      case 'failed': return 'text-rose-500'
-      case 'unpaid': return 'text-rose-500/70'
-      default: return 'text-white/40'
+      case 'completed': return 'text-emerald-600 dark:text-emerald-400'
+      case 'pending': return 'text-amber-600 dark:text-amber-400'
+      case 'failed': return 'text-rose-600 dark:text-rose-400'
+      case 'unpaid': return 'text-rose-600/80 dark:text-rose-400/80'
+      default: return 'text-muted-foreground'
     }
   }
 
@@ -182,14 +185,14 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
             placeholder="Search code, room, or guest name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-12 pr-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl w-full text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/20 focus:border-primary/50 transition-all outline-none"
+            className="pl-12 pr-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl w-full text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/20 focus:border-primary/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl text-foreground dark:text-white outline-none focus:border-primary/50 transition-all text-xs font-bold uppercase tracking-widest"
+          className="px-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50 transition-all text-xs font-bold uppercase tracking-widest"
         >
           <option value="all" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">All Status</option>
           <option value="PENDING" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Pending</option>
@@ -202,7 +205,7 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
         <select
           value={filterPayment}
           onChange={(e) => setFilterPayment(e.target.value)}
-          className="px-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl text-foreground dark:text-white outline-none focus:border-primary/50 transition-all text-xs font-bold uppercase tracking-widest"
+          className="px-4 py-3 bg-card dark:bg-[#0c0c0c] border border-border dark:border-white/5 rounded-2xl text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50 transition-all text-xs font-bold uppercase tracking-widest"
         >
           <option value="all" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">All Payment</option>
           <option value="PENDING" className="bg-card dark:bg-[#1a1a1a] text-foreground dark:text-white">Pending</option>
@@ -217,34 +220,11 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
             const input = document.createElement('input')
             input.type = 'file'
             input.accept = '.csv'
-            input.onchange = async (e: any) => {
-              const file = e.target.files[0]
-              if (!file) return
-              const groupId = prompt('Enter Group Block ID for this rooming list:')
-              if (!groupId) return
-              
-              const formData = new FormData()
-              formData.append('file', file)
-              formData.append('groupBlockId', groupId)
-              
-              const toastId = toast.loading('Importing rooming list...')
-              try {
-                const res = await fetch('/api/bookings/group-rooming-list', {
-                  method: 'POST',
-                  headers: {
-                    'x-property-id': activePropertyId || 'all'
-                  },
-                  body: formData
-                })
-                const data = await res.json()
-                if (res.ok) {
-                  toast.success(data.message, { id: toastId })
-                  fetchBookings()
-                } else {
-                  toast.error(data.error || 'Import failed', { id: toastId })
-                }
-              } catch {
-                toast.error('Network error during import', { id: toastId })
+            input.onchange = (e: any) => {
+              const file = e.target.files?.[0]
+              if (file) {
+                setCsvImportFile(file)
+                setCsvGroupBlockId('')
               }
             }
             input.click()
@@ -299,7 +279,7 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <Badge variant="outline" className={cn("text-[8px] font-black uppercase tracking-widest", getStatusColor(booking.status))}>
+                    <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", getStatusColor(booking.status))}>
                       {booking.status.replace('_', ' ')}
                     </Badge>
                   </td>
@@ -374,6 +354,68 @@ export function BookingsClient({ initialBookings }: { initialBookings: Booking[]
               Confirm Checkout
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Group Rooming List CSV Import Dialog */}
+      <Dialog open={Boolean(csvImportFile)} onOpenChange={(o) => !o && setCsvImportFile(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Import Group Rooming List</DialogTitle>
+            <DialogDescription>
+              Bind CSV file <span className="font-mono font-semibold">{csvImportFile?.name}</span> to a Group Block ID.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!csvImportFile || !csvGroupBlockId.trim()) return
+              setImportingCsv(true)
+              const formData = new FormData()
+              formData.append('file', csvImportFile)
+              formData.append('groupBlockId', csvGroupBlockId.trim())
+              const toastId = toast.loading('Importing rooming list...')
+              try {
+                const res = await fetch('/api/bookings/group-rooming-list', {
+                  method: 'POST',
+                  headers: { 'x-property-id': activePropertyId || 'all' },
+                  body: formData,
+                })
+                const data = await res.json()
+                if (res.ok) {
+                  toast.success(data.message || 'Rooming list imported', { id: toastId })
+                  setCsvImportFile(null)
+                  fetchBookings()
+                } else {
+                  toast.error(data.error || 'Import failed', { id: toastId })
+                }
+              } catch {
+                toast.error('Network error during import', { id: toastId })
+              } finally {
+                setImportingCsv(false)
+              }
+            }}
+            className="space-y-4 mt-2"
+          >
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
+                Group Block ID *
+              </label>
+              <input
+                required
+                value={csvGroupBlockId}
+                onChange={(e) => setCsvGroupBlockId(e.target.value)}
+                placeholder="e.g. GRP-1042"
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setCsvImportFile(null)}>Cancel</Button>
+              <Button type="submit" disabled={importingCsv || !csvGroupBlockId.trim()}>
+                {importingCsv ? 'Importing...' : 'Upload & Import'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </AdminPageShell>

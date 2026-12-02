@@ -97,7 +97,7 @@ function RevenueSummaryCard({
 }: {
   title: string
   value: string
-  change: number
+  change?: number | null
   trend: 'up' | 'down' | 'stable'
   subtitle?: string
   icon: any
@@ -111,16 +111,18 @@ function RevenueSummaryCard({
         <div className="p-3 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl">
           <Icon className="w-6 h-6 text-amber-500" />
         </div>
-        <div className={cn(
-          "flex items-center gap-1 text-sm font-medium",
-          trend === 'up' && "text-emerald-500",
-          trend === 'down' && "text-rose-500",
-          trend === 'stable' && "text-muted-foreground"
-        )}>
-          {trend === 'up' && <TrendingUp className="w-4 h-4" />}
-          {trend === 'down' && <TrendingDown className="w-4 h-4" />}
-          <span>{Math.abs(change)}%</span>
-        </div>
+        {change !== null && change !== undefined && (
+          <div className={cn(
+            "flex items-center gap-1 text-sm font-medium",
+            trend === 'up' && "text-emerald-500",
+            trend === 'down' && "text-rose-500",
+            trend === 'stable' && "text-muted-foreground"
+          )}>
+            {trend === 'up' && <TrendingUp className="w-4 h-4" />}
+            {trend === 'down' && <TrendingDown className="w-4 h-4" />}
+            <span>{Math.abs(change)}%</span>
+          </div>
+        )}
       </div>
       
       <h3 className="text-2xl font-bold text-foreground dark:text-white mb-1">{value}</h3>
@@ -419,8 +421,8 @@ function RevenueAnalyticsContent({ onExport }: RevenueAnalyticsProps) {
           <RevenueSummaryCard
             title="Room Revenue"
             value={`$${summary.roomRevenue.toLocaleString()}`}
-            change={summary.totalBookings}
-            trend={summary.totalBookings >= 0 ? 'up' : 'stable'}
+            change={null}
+            trend="stable"
             subtitle={`${summary.totalBookings} bookings`}
             icon={Bed}
           />
@@ -428,8 +430,8 @@ function RevenueAnalyticsContent({ onExport }: RevenueAnalyticsProps) {
           <RevenueSummaryCard
             title="Restaurant Revenue"
             value={`$${summary.restaurantRevenue.toLocaleString()}`}
-            change={summary.totalOrders}
-            trend={summary.totalOrders > 0 ? 'up' : 'stable'}
+            change={null}
+            trend="stable"
             subtitle={`${summary.totalOrders} orders`}
             icon={Utensils}
           />
@@ -437,7 +439,7 @@ function RevenueAnalyticsContent({ onExport }: RevenueAnalyticsProps) {
           <RevenueSummaryCard
             title="Avg Order Value"
             value={`$${summary.averageOrderValue.toFixed(2)}`}
-            change={0}
+            change={null}
             trend="stable"
             subtitle="Restaurant orders"
             icon={BarChart3}

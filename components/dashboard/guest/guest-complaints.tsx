@@ -61,7 +61,7 @@ export function GuestComplaints() {
                     <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">{item.status}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[8px] uppercase font-bold tracking-widest px-2 py-0.5 border-border dark:border-white/10 text-muted-foreground">
+                <Badge variant="outline" className="text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 border-border dark:border-white/10 text-muted-foreground">
                   {item.category}
                 </Badge>
               </div>

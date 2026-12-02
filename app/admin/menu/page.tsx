@@ -333,14 +333,14 @@ export default function AdminMenuPage() {
                 placeholder="Search catalog items, ingredients..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3 py-2 outline-none focus:border-zinc-400 transition-all font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 transition-all font-mono"
               />
             </div>
 
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3 py-2 outline-none focus:border-zinc-400 font-mono"
+              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
             >
               <option value="all">All Categories</option>
               {categories.map(cat => (
@@ -351,7 +351,7 @@ export default function AdminMenuPage() {
             <select
               value={filterAvailability}
               onChange={(e) => setFilterAvailability(e.target.value)}
-              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3 py-2 outline-none focus:border-zinc-400 font-mono"
+              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
             >
               <option value="all">All Statuses</option>
               <option value="available">Available Only</option>
@@ -485,7 +485,7 @@ export default function AdminMenuPage() {
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
                     placeholder="e.g. Pan-Seared Salmon Fillet"
                     required
                   />
@@ -496,7 +496,7 @@ export default function AdminMenuPage() {
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 resize-none h-24"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 resize-none h-24"
                     placeholder="Describe flavor notes, allergies, preparation details..."
                   />
                 </div>
@@ -508,7 +508,7 @@ export default function AdminMenuPage() {
                       type="number"
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
                       required
                       min="0"
                       step="0.01"
@@ -521,7 +521,7 @@ export default function AdminMenuPage() {
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
                       required
                     >
                       {categories.map(cat => (
@@ -578,7 +578,7 @@ export default function AdminMenuPage() {
                     type="number"
                     value={formData.preparationTime}
                     onChange={(e) => setFormData({ ...formData, preparationTime: e.target.value })}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
                     min="0"
                     placeholder="e.g. 15"
                   />

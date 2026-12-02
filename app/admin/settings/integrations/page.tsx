@@ -164,7 +164,7 @@ export default function IntegrationsPage() {
             <CardContent className="p-4">
               <form onSubmit={handleAddWebhook} className="flex flex-col sm:flex-row gap-2">
                 <select 
-                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 rounded-lg px-2.5 py-1.5 font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500"
+                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 rounded-lg px-2.5 py-1.5 font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500"
                   value={newWebhook.event}
                   onChange={e => setNewWebhook({...newWebhook, event: e.target.value})}
                 >
@@ -177,7 +177,7 @@ export default function IntegrationsPage() {
                   type="url"
                   required
                   placeholder="https://your-server.com/webhook"
-                  className="flex-1 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3 py-1.5 font-mono focus:outline-none focus:border-ring dark:focus:border-zinc-500"
+                  className="flex-1 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3 py-1.5 font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500"
                   value={newWebhook.url}
                   onChange={e => setNewWebhook({...newWebhook, url: e.target.value})}
                 />
@@ -245,7 +245,7 @@ export default function IntegrationsPage() {
                     value={apiKey}
                     onChange={e => setApiKey(e.target.value)}
                     placeholder="sk_test_..."
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs font-mono text-foreground dark:text-white focus:outline-none focus:border-ring dark:focus:border-zinc-500"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs font-mono text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-500"
                   />
                 </div>
               </div>

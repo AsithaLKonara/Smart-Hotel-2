@@ -71,7 +71,7 @@ export function GuestRequests() {
                     <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">{task.status}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className={`text-[8px] uppercase font-bold tracking-widest px-2 py-0.5 border-border dark:border-white/10 ${task.priority === 'HIGH' ? 'text-rose-500' : 'text-muted-foreground'}`}>
+                <Badge variant="outline" className={`text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 border-border dark:border-white/10 ${task.priority === 'HIGH' ? 'text-rose-500' : 'text-muted-foreground'}`}>
                   {task.priority}
                 </Badge>
               </div>

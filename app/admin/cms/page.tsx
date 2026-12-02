@@ -467,7 +467,7 @@ export default function AdminCmsStudioPage() {
             <select
               value={selectedPropertyFilter}
               onChange={(e) => setSelectedPropertyFilter(e.target.value)}
-              className="bg-transparent text-xs font-mono text-foreground dark:text-white focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-mono text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
               <option value="all" className="bg-card dark:bg-[#121417] text-foreground dark:text-white">All Properties</option>
               {properties.map((p) => (
@@ -524,7 +524,7 @@ export default function AdminCmsStudioPage() {
 
       {/* Main Content Areas */}
       {loading ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-4 text-white/50">
+        <div className="py-24 flex flex-col items-center justify-center gap-4 text-muted-foreground dark:text-white/50">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
           <p className="text-sm font-light">Loading CMS assets...</p>
         </div>
@@ -559,7 +559,7 @@ export default function AdminCmsStudioPage() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                         <div className="absolute top-3 left-3">
-                          <Badge className="bg-black/70 text-primary border border-primary/30 uppercase tracking-widest text-[9px]">
+                          <Badge className="bg-black/70 text-primary border border-primary/30 uppercase tracking-widest text-[11px]">
                             {prop.code}
                           </Badge>
                         </div>
@@ -680,11 +680,11 @@ export default function AdminCmsStudioPage() {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
                         
                         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                          <Badge className="bg-black/70 text-zinc-300 border border-white/10 text-[9px] font-mono uppercase tracking-wider">
+                          <Badge className="bg-black/70 text-zinc-300 border border-white/10 text-[11px] font-mono uppercase tracking-wider">
                             {item.category}
                           </Badge>
                           {item.featured && (
-                            <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[9px] font-mono uppercase tracking-wider">
+                            <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[11px] font-mono uppercase tracking-wider">
                               Featured
                             </Badge>
                           )}
@@ -768,13 +768,13 @@ export default function AdminCmsStudioPage() {
                           <span className="w-8 h-8 rounded-lg bg-black/70 border border-primary/30 flex items-center justify-center text-lg shadow-luxury">
                             {exp.icon || '✨'}
                           </span>
-                          <Badge className="bg-black/60 text-primary border border-primary/30 text-[9px] uppercase tracking-wider">
+                          <Badge className="bg-black/60 text-primary border border-primary/30 text-[11px] uppercase tracking-wider">
                             {exp.category}
                           </Badge>
                         </div>
 
                         <div className="absolute top-3 right-3">
-                          <Badge className={exp.active ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/10 text-white/50'}>
+                          <Badge className={exp.active ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-muted text-muted-foreground dark:bg-white/10 dark:text-white/50'}>
                             {exp.active ? 'Active' : 'Archived'}
                           </Badge>
                         </div>
@@ -875,11 +875,11 @@ export default function AdminCmsStudioPage() {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
                           <div className="absolute top-3 left-3 flex items-center gap-2">
-                            <Badge className="bg-black/70 text-primary border border-primary/30 uppercase tracking-widest text-[9px]">
+                            <Badge className="bg-black/70 text-primary border border-primary/30 uppercase tracking-widest text-[11px]">
                               {fac.type}
                             </Badge>
                             {fac.featured && (
-                              <Badge className="bg-primary text-primary-foreground font-bold text-[9px] uppercase tracking-wider">
+                              <Badge className="bg-primary text-primary-foreground font-bold text-[11px] uppercase tracking-wider">
                                 Featured
                               </Badge>
                             )}

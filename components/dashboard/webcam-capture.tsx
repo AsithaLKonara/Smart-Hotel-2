@@ -161,8 +161,10 @@ export function WebcamCapture({ onCapture, onCancel }: WebcamCaptureProps) {
           {/* Controls overlay */}
           <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-4 px-4 z-20">
             <button
+              type="button"
               onClick={handleCancel}
-              className="p-3 bg-black/60 hover:bg-black/80 text-white/70 hover:text-white rounded-xl backdrop-blur-md transition-all"
+              aria-label="Cancel webcam capture"
+              className="p-3 bg-black/60 hover:bg-black/80 text-white/80 hover:text-white rounded-xl backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-5 h-5" />
             </button>

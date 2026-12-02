@@ -140,13 +140,22 @@ function TaskCard({
 
   return (
     <motion.div
+      role="button"
+      tabIndex={0}
+      aria-label={`Open task ${task.title}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
       whileHover={{ scale: 1.02 }}
       onClick={() => onClick?.(task.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.(task.id)
+        }
+      }}
       className={cn(
-        "bg-card dark:bg-[#121417] text-card-foreground rounded-2xl shadow-sm border border-border dark:border-[#1E2227] p-6 cursor-pointer hover:border-primary/50 transition-all",
+        "bg-card dark:bg-[#121417] text-card-foreground rounded-2xl shadow-sm border border-border dark:border-[#1E2227] p-6 cursor-pointer hover:border-primary/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isOverdue && "border-rose-500/50 bg-rose-500/[0.04]"
       )}
     >

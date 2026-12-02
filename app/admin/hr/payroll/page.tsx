@@ -88,11 +88,11 @@ export default function PayrollPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Period Start Date</label>
-                  <input type="date" required value={formData.periodStart} onChange={e=>setFormData({...formData, periodStart: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="date" required value={formData.periodStart} onChange={e=>setFormData({...formData, periodStart: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Period End Date</label>
-                  <input type="date" required value={formData.periodEnd} onChange={e=>setFormData({...formData, periodEnd: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="date" required value={formData.periodEnd} onChange={e=>setFormData({...formData, periodEnd: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
               </div>
               <div className="flex justify-end mt-6 pt-4 border-t border-border dark:border-white/10">

@@ -9,6 +9,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Plus, Clock, Calendar as CalendarIcon, X, AlertTriangle, Globe2, DollarSign } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useProperty } from '@/contexts/property-context'
+import { useTablePagination, TablePagination } from '@/components/ui/data-table-controls'
 
 function ModalShell({ open, onClose, title, children }: { open: boolean, onClose: () => void, title: string, children: React.ReactNode }) {
   return (
@@ -17,8 +18,15 @@ function ModalShell({ open, onClose, title, children }: { open: boolean, onClose
         <Dialog.Overlay className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50" />
         <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card dark:bg-[#0a0a0f] border border-border dark:border-white/10 rounded-2xl shadow-2xl p-6 z-50 text-foreground dark:text-white">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-foreground dark:text-white">{title}</h2>
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground dark:text-white/40 dark:hover:text-white transition-colors"><X className="w-5 h-5" /></button>
+            <Dialog.Title className="text-xl font-bold text-foreground dark:text-white">{title}</Dialog.Title>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title} dialog`}
+              className="text-muted-foreground hover:text-foreground dark:text-white/40 dark:hover:text-white transition-colors rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
           {children}
         </Dialog.Content>
@@ -99,6 +107,8 @@ export default function ShiftsPage() {
   useEffect(() => {
     if (activeTab === 'FLOATING') fetchPayrollSplit()
   }, [activeTab])
+
+  const shiftsPagination = useTablePagination(shifts, 15)
 
   const handleAssignFloatingShift = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -242,8 +252,9 @@ export default function ShiftsPage() {
         <div className="py-20 flex justify-center"><PremiumSpinner /></div>
       ) : (
         <div className="bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl overflow-hidden shadow-md">
+          <div className="overflow-x-auto max-h-[65vh]">
           <table className="w-full text-left text-sm text-foreground dark:text-white">
-            <thead className="bg-muted/60 dark:bg-white/5 border-b border-border dark:border-white/10">
+            <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#121417]/95 backdrop-blur-sm border-b border-border dark:border-white/10">
               <tr>
                 <th className="p-4 text-muted-foreground dark:text-white/50 text-xs uppercase font-medium">Employee</th>
                 <th className="p-4 text-muted-foreground dark:text-white/50 text-xs uppercase font-medium">Date</th>
@@ -253,7 +264,7 @@ export default function ShiftsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border dark:divide-white/10">
-              {shifts.map(shift => (
+              {shiftsPagination.paginatedItems.map(shift => (
                 <tr key={shift.id} className="hover:bg-muted/30 dark:hover:bg-white/5 transition-colors">
                   <td className="p-4 font-medium">
                     <div className="flex items-center gap-3">
@@ -288,6 +299,14 @@ export default function ShiftsPage() {
               )}
             </tbody>
           </table>
+          </div>
+          <TablePagination
+            totalItems={shifts.length}
+            page={shiftsPagination.page}
+            pageSize={shiftsPagination.pageSize}
+            onPageChange={shiftsPagination.setPage}
+            onPageSizeChange={shiftsPagination.setPageSize}
+          />
         </div>
       )}
       </>

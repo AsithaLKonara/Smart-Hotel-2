@@ -1,12 +1,12 @@
 "use client"
 
 import { useQuery } from '@tanstack/react-query'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { BarChart3, TrendingUp, PieChart, Activity, Building, LogIn, LogOut, Calendar } from 'lucide-react'
-import { PremiumSpinner } from '@/components/ui/premium-spinner'
+import { BarChart3, TrendingUp, PieChart, Activity, Building, LogIn, LogOut, Calendar, AlertTriangle, RefreshCw, ArrowUpRight } from 'lucide-react'
 
 export default function ReportsDashboard() {
-  const { data: kpis, isLoading: kpiLoading } = useQuery({
+  const { data: kpis, isLoading: kpiLoading, error: kpiError, refetch: refetchKpi } = useQuery({
     queryKey: ['analytics-kpi'],
     queryFn: async () => {
       const res = await fetch('/api/analytics/kpi')
@@ -15,7 +15,7 @@ export default function ReportsDashboard() {
     }
   })
 
-  const { data: revenue, isLoading: revLoading } = useQuery({
+  const { data: revenue, isLoading: revLoading, error: revError, refetch: refetchRev } = useQuery({
     queryKey: ['analytics-revenue'],
     queryFn: async () => {
       const res = await fetch('/api/analytics/revenue')
@@ -26,11 +26,22 @@ export default function ReportsDashboard() {
 
   if (kpiLoading || revLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <PremiumSpinner size="lg" text="Compiling Executive Analytics..." />
+      <div className="p-8 max-w-7xl mx-auto space-y-8 animate-pulse">
+        <div className="h-16 w-80 rounded-xl bg-muted/60" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-36 rounded-2xl bg-muted/60" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-56 rounded-2xl bg-muted/50" />
+          <div className="h-56 rounded-2xl bg-muted/50" />
+        </div>
       </div>
     )
   }
+
+  const hasError = kpiError || revError
 
   // Helper colors for revenue bars
   const colors = [
@@ -46,10 +57,26 @@ export default function ReportsDashboard() {
             <BarChart3 className="w-8 h-8 mr-3 text-primary" /> Executive Dashboard
           </h1>
           <p className="text-muted-foreground dark:text-zinc-400 mt-2 flex items-center">
-            <Calendar className="w-4 h-4 mr-2" /> Business Date: <span className="font-mono ml-2 text-foreground dark:text-zinc-200">{new Date(kpis?.businessDate).toLocaleDateString()}</span>
+            <Calendar className="w-4 h-4 mr-2" /> Business Date: <span className="font-mono ml-2 text-foreground dark:text-zinc-200">{kpis?.businessDate ? new Date(kpis.businessDate).toLocaleDateString() : '—'}</span>
           </p>
         </div>
       </div>
+
+      {hasError && (
+        <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Failed to load one or more executive analytics streams.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => { refetchKpi(); refetchRev() }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-3 py-1 font-semibold hover:bg-rose-500/30 transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      )}
 
       {/* BIG 3 KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -115,16 +142,20 @@ export default function ReportsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6 grid grid-cols-2 gap-4 text-center">
-            <div className="p-4 rounded-xl border bg-emerald-50/50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20">
+            <Link href="/admin/bookings?filter=arrivals" className="block p-4 rounded-xl border bg-emerald-50/50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20 hover:border-emerald-400/50 transition-colors group">
               <div className="flex justify-center mb-2 text-emerald-600 dark:text-emerald-400"><LogIn className="w-6 h-6" /></div>
               <div className="text-3xl font-bold text-emerald-900 dark:text-emerald-300">{kpis?.operations?.arrivals || 0}</div>
-              <div className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold mt-1">Arrivals</div>
-            </div>
-            <div className="p-4 rounded-xl border bg-amber-50/50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/20">
+              <div className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold mt-1 inline-flex items-center gap-1">
+                Arrivals <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+              </div>
+            </Link>
+            <Link href="/admin/bookings?filter=departures" className="block p-4 rounded-xl border bg-amber-50/50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/20 hover:border-amber-400/50 transition-colors group">
               <div className="flex justify-center mb-2 text-amber-600 dark:text-amber-400"><LogOut className="w-6 h-6" /></div>
               <div className="text-3xl font-bold text-amber-900 dark:text-amber-300">{kpis?.operations?.departures || 0}</div>
-              <div className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold mt-1">Departures</div>
-            </div>
+              <div className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold mt-1 inline-flex items-center gap-1">
+                Departures <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+              </div>
+            </Link>
           </CardContent>
         </Card>
 
@@ -160,10 +191,12 @@ export default function ReportsDashboard() {
               ))
             )}
             
-            <div className="mt-6 pt-4 border-t border-border dark:border-[#1E2227] flex justify-between items-center">
-              <span className="font-bold text-foreground dark:text-zinc-200">Total Revenue MTD</span>
+            <Link href="/admin/accounting" className="mt-6 pt-4 border-t border-border dark:border-[#1E2227] flex justify-between items-center hover:text-primary transition-colors group">
+              <span className="font-bold text-foreground dark:text-zinc-200 inline-flex items-center gap-1.5">
+                Total Revenue MTD <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
+              </span>
               <span className="text-xl font-bold font-mono text-primary">${(revenue?.totalRevenue || 0).toFixed(2)}</span>
-            </div>
+            </Link>
           </CardContent>
         </Card>
 

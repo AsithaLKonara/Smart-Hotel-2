@@ -608,7 +608,7 @@ function RoomOperationsContent() {
             <div>
               <label className="text-xs font-semibold text-foreground dark:text-zinc-300 mb-1 block">Associated Room</label>
               <select
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 value={ticketForm.roomId}
                 onChange={e => setTicketForm({ ...ticketForm, roomId: e.target.value })}
               >
@@ -635,7 +635,7 @@ function RoomOperationsContent() {
             <div>
               <label className="text-xs font-semibold text-foreground dark:text-zinc-300 mb-1 block">Urgency / Priority</label>
               <select
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 value={ticketForm.priority}
                 onChange={e => setTicketForm({ ...ticketForm, priority: e.target.value })}
               >

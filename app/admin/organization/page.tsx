@@ -145,10 +145,10 @@ export default function OrganizationDashboard() {
                       </td>
                       <td className="p-3.5 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button className="text-muted-foreground dark:text-zinc-500 hover:text-foreground dark:hover:text-white transition-colors" title="Edit Property">
+                          <button type="button" aria-label={`Edit property ${prop.name}`} className="text-muted-foreground dark:text-zinc-500 hover:text-foreground dark:hover:text-white transition-colors rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" title="Edit Property">
                             <Edit className="w-3.5 h-3.5" />
                           </button>
-                          <button className="text-muted-foreground dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors" title="Delete Property">
+                          <button type="button" aria-label={`Delete property ${prop.name}`} className="text-muted-foreground dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" title="Delete Property">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>

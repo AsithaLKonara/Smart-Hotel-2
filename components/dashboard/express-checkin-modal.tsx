@@ -38,6 +38,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
   const [nights, setNights] = useState('1')
   
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
   
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -65,12 +66,17 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
   const availableRooms = rooms.filter(r => r.status === 'AVAILABLE' && r.number.toLowerCase().includes(roomQuery.toLowerCase()))
 
   const handleSubmit = async () => {
+    setFormError(null)
     if (!selectedRoom) {
-      toast.error("Please select an available room")
+      const msg = "Please select an available room."
+      setFormError(msg)
+      toast.error(msg)
       return
     }
-    if (!guestName) {
-      toast.error("Guest name is required")
+    if (!guestName.trim()) {
+      const msg = "Guest name is required."
+      setFormError(msg)
+      toast.error(msg)
       return
     }
     
@@ -79,22 +85,31 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
       await onCreateWalkIn({
         roomId: selectedRoom.id,
         roomNumber: selectedRoom.number,
-        guestName,
+        guestName: guestName.trim(),
         guestPhone,
-        guestEmail: guestEmail || `${guestName.toLowerCase().replace(/\s+/g, '.')}@walkin.smarthotel.com`,
+        guestEmail: guestEmail || `${guestName.trim().toLowerCase().replace(/\s+/g, '.')}@walkin.smarthotel.com`,
         nights: parseInt(nights)
       })
       onClose()
     } catch (err: any) {
-      // Error handled by parent
+      setFormError(err?.message || 'Unable to complete express check-in.')
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-      <div className="relative w-full max-w-2xl bg-card dark:bg-[#0d0d0d] border border-border dark:border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-card-foreground">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Express Check-in"
+    >
+      <div
+        className="relative w-full max-w-2xl bg-card dark:bg-[#0d0d0d] border border-border dark:border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-card-foreground"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Top Accent */}
         <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent" />
         
@@ -106,7 +121,12 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
             </h2>
             <p className="text-sm text-muted-foreground dark:text-white/40 mt-1">Walk-in reservation workflow</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted dark:hover:bg-white/10 text-muted-foreground hover:text-foreground dark:text-white/50 dark:hover:text-white transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close express check-in modal"
+            className="p-2 rounded-lg hover:bg-muted dark:hover:bg-white/10 text-muted-foreground hover:text-foreground dark:text-white/50 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -126,7 +146,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
                   placeholder="Type room number to search..."
                   value={roomQuery}
                   onChange={(e) => setRoomQuery(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus:outline-none focus:border-primary/50"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && availableRooms.length > 0) {
                       setSelectedRoom(availableRooms[0])
@@ -184,7 +204,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
                   placeholder="Full Name *"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus:outline-none focus:border-primary/50"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50"
                   autoFocus={!!selectedRoom}
                 />
               </div>
@@ -196,7 +216,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
                   placeholder="Phone"
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus:outline-none focus:border-primary/50"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50"
                 />
               </div>
 
@@ -207,7 +227,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
                   placeholder="Email (Optional)"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus:outline-none focus:border-primary/50"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white placeholder-muted-foreground dark:placeholder-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50"
                 />
               </div>
               
@@ -216,7 +236,7 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
                 <select
                   value={nights}
                   onChange={(e) => setNights(e.target.value)}
-                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white focus:outline-none focus:border-primary/50 appearance-none"
+                  className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50 appearance-none"
                 >
                   {[1, 2, 3, 4, 5, 7, 10, 14, 21].map(n => (
                     <option key={n} value={n} className="bg-popover dark:bg-[#1a1a1a] text-popover-foreground dark:text-white">{n} {n === 1 ? 'Night' : 'Nights'}</option>
@@ -226,6 +246,11 @@ export function ExpressCheckInModal({ rooms, onClose, onCreateWalkIn }: ExpressC
             </div>
           </div>
           
+          {formError && (
+            <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+              {formError}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

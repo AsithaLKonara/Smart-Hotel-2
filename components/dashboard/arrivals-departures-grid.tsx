@@ -90,32 +90,31 @@ export function ArrivalsDeparturesGrid({
 
                         <div className="grid grid-cols-2 gap-4">
                           <div className="p-3 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5">
-                            <span className="text-[9px] font-black text-muted-foreground/70 dark:text-white/20 uppercase tracking-widest block mb-1">Check-in</span>
-                            <span className={cn("text-xs font-bold", arr.isLate ? "text-rose-500 dark:text-rose-400" : "text-foreground/80 dark:text-white/60")}>
+                            <span className="text-[11px] font-bold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider block mb-1">Check-in</span>
+                            <span className={cn("text-xs font-bold", arr.isLate ? "text-rose-500 dark:text-rose-400" : "text-foreground/80 dark:text-zinc-200")}>
                               {arr.time} {arr.isLate && " (LATE)"}
                             </span>
                           </div>
                           <div className="p-3 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5">
-                            <span className="text-[9px] font-black text-muted-foreground/70 dark:text-white/20 uppercase tracking-widest block mb-1">Status</span>
+                            <span className="text-[11px] font-bold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider block mb-1">Status</span>
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Paid: {arr.payment}</span>
                           </div>
                         </div>
 
                         {arr.notes && (
-                          <p className="text-[11px] text-muted-foreground dark:text-white/40 italic leading-relaxed px-1">"{arr.notes}"</p>
+                          <p className="text-xs text-muted-foreground dark:text-zinc-400 italic leading-relaxed px-1">&ldquo;{arr.notes}&rdquo;</p>
                         )}
                       </div>
 
-                      <div className="flex flex-col gap-2">
+                      <div className="flex flex-col gap-2 shrink-0">
                         <button 
+                          type="button"
                           onClick={() => onCheckIn(arr.roomNumber)}
-                          className="w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-600/20 transition-all active:scale-95 group-hover:w-32 group-hover:gap-2 transition-all duration-300"
+                          aria-label={`Check in ${arr.guestName} to room ${arr.roomNumber}`}
+                          className="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <CheckCircle2 className="w-5 h-5 shrink-0" />
-                          <span className="hidden group-hover:block text-[10px] font-black uppercase whitespace-nowrap">Check-In</span>
-                        </button>
-                        <button className="w-12 h-12 rounded-2xl bg-muted/60 hover:bg-muted dark:bg-white/5 dark:hover:bg-white/10 text-muted-foreground dark:text-white/40 flex items-center justify-center transition-all">
-                          <ArrowRight className="w-5 h-5" />
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span className="text-xs font-bold uppercase whitespace-nowrap">Check-In</span>
                         </button>
                       </div>
                     </div>
@@ -181,11 +180,11 @@ export function ArrivalsDeparturesGrid({
 
                           <div className="grid grid-cols-2 gap-4">
                             <div className="p-3 rounded-2xl bg-muted/40 dark:bg-white/[0.02] border border-border dark:border-white/5">
-                              <span className="text-[9px] font-black text-muted-foreground/70 dark:text-white/20 uppercase tracking-widest block mb-1">Check-out</span>
-                              <span className="text-xs font-bold text-foreground/80 dark:text-white/60">{dep.time}</span>
+                              <span className="text-[11px] font-bold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider block mb-1">Check-out</span>
+                              <span className="text-xs font-bold text-foreground/80 dark:text-zinc-200">{dep.time}</span>
                             </div>
                             <div className={cn("p-3 rounded-2xl border", hasBalance ? "bg-rose-500/10 border-rose-500/20" : "bg-muted/40 dark:bg-white/[0.02] border-border dark:border-white/5")}>
-                              <span className="text-[9px] font-black text-muted-foreground/70 dark:text-white/20 uppercase tracking-widest block mb-1">Balance</span>
+                              <span className="text-[11px] font-bold text-muted-foreground dark:text-zinc-400 uppercase tracking-wider block mb-1">Balance</span>
                               <div className="flex items-center gap-1.5">
                                 <Wallet className={cn("w-3 h-3", hasBalance ? "text-rose-500" : "text-emerald-500")} />
                                 <span className={cn("text-xs font-black", hasBalance ? "text-rose-500 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400")}>
@@ -198,21 +197,23 @@ export function ArrivalsDeparturesGrid({
                           {hasBalance && (
                             <div className="flex items-center gap-2 p-2 rounded-xl bg-rose-500/5 text-rose-500 border border-rose-500/10">
                               <AlertTriangle className="w-3 h-3" />
-                              <span className="text-[9px] font-black uppercase tracking-wider">Unpaid Folio: High priority follow-up</span>
+                              <span className="text-[11px] font-bold uppercase tracking-wider">Unpaid Folio: High priority follow-up</span>
                             </div>
                           )}
                         </div>
 
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-2 shrink-0">
                           <button 
+                            type="button"
                             onClick={() => onCheckOut(dep.roomNumber)}
+                            aria-label={`Check out ${dep.guestName} from room ${dep.roomNumber}`}
                             className={cn(
-                              "w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-all active:scale-95 group-hover:w-32 group-hover:gap-2 transition-all duration-300",
-                              hasBalance ? "bg-rose-600 hover:bg-rose-500 shadow-rose-600/20 text-white" : "bg-primary hover:bg-primary/80 shadow-primary/20 text-black"
+                              "h-11 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              hasBalance ? "bg-rose-600 hover:bg-rose-500 text-white" : "bg-primary hover:bg-primary/90 text-primary-foreground"
                             )}
                           >
-                            <LogOut className={cn("w-5 h-5 shrink-0", hasBalance ? "text-white" : "text-black")} />
-                            <span className={cn("hidden group-hover:block text-[10px] font-black uppercase whitespace-nowrap", hasBalance ? "text-white" : "text-black")}>Check-Out</span>
+                            <LogOut className="w-4 h-4 shrink-0" />
+                            <span className="text-xs font-bold uppercase whitespace-nowrap">Check-Out</span>
                           </button>
                         </div>
                       </div>

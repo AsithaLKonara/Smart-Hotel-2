@@ -15,9 +15,9 @@ import {
   ArrowRight,
   ShieldCheck,
   RefreshCw,
-  X,
   ArrowRightLeft
 } from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 
 interface RoomType {
   roomTypeId: string
@@ -60,6 +60,7 @@ export default function CROConsolePage() {
   const [holdNotes, setHoldNotes] = useState<string>('')
   const [bookingLoading, setBookingLoading] = useState<boolean>(false)
   const [bookingSuccess, setBookingSuccess] = useState<any | null>(null)
+  const [holdError, setHoldError] = useState<string | null>(null)
 
   // Cross-Property Transfer Modal State
   const [showTransferModal, setShowTransferModal] = useState<boolean>(false)
@@ -70,8 +71,13 @@ export default function CROConsolePage() {
   const [transferReason, setTransferReason] = useState<string>('Cross-property guest relocation')
   const [transferLoading, setTransferLoading] = useState<boolean>(false)
   const [transferSuccess, setTransferSuccess] = useState<any | null>(null)
+  const [transferError, setTransferError] = useState<string | null>(null)
 
   const fetchAvailability = async () => {
+    if (checkIn && checkOut && checkOut <= checkIn) {
+      setError('Check-out date must be after check-in date.')
+      return
+    }
     setLoading(true)
     setError(null)
     try {
@@ -103,6 +109,7 @@ export default function CROConsolePage() {
     setSelectedProp(property)
     setSelectedRoomType(roomType)
     setBookingSuccess(null)
+    setHoldError(null)
   }
 
   const handleConfirmHold = async (e: React.FormEvent) => {
@@ -110,7 +117,7 @@ export default function CROConsolePage() {
     if (!selectedProp || !selectedRoomType) return
 
     setBookingLoading(true)
-    setError(null)
+    setHoldError(null)
 
     try {
       const nights = Math.max(
@@ -147,7 +154,7 @@ export default function CROConsolePage() {
       // Refresh inventory
       fetchAvailability()
     } catch (err: any) {
-      setError(err.message)
+      setHoldError(err.message)
     } finally {
       setBookingLoading(false)
     }
@@ -156,7 +163,7 @@ export default function CROConsolePage() {
   const handleOpenTransferModal = async () => {
     setShowTransferModal(true)
     setTransferSuccess(null)
-    setError(null)
+    setTransferError(null)
     try {
       const res = await fetch('/api/bookings?limit=40')
       if (res.ok) {
@@ -173,7 +180,7 @@ export default function CROConsolePage() {
     e.preventDefault()
     if (!transferBookingId || !transferTargetPropertyId) return
     setTransferLoading(true)
-    setError(null)
+    setTransferError(null)
     try {
       const res = await fetch('/api/crs/transfer-booking', {
         method: 'POST',
@@ -192,7 +199,7 @@ export default function CROConsolePage() {
       setTransferSuccess(data.transfer)
       fetchAvailability()
     } catch (err: any) {
-      setError(err.message)
+      setTransferError(err.message)
     } finally {
       setTransferLoading(false)
     }
@@ -268,7 +275,7 @@ export default function CROConsolePage() {
               type="date"
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
-              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -281,7 +288,7 @@ export default function CROConsolePage() {
               type="date"
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
-              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -293,7 +300,7 @@ export default function CROConsolePage() {
             <select
               value={capacity}
               onChange={(e) => setCapacity(Number(e.target.value))}
-              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
             >
               <option value={1}>1 Guest</option>
               <option value={2}>2 Guests</option>
@@ -312,7 +319,7 @@ export default function CROConsolePage() {
               placeholder="All Cities / Clusters"
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white placeholder:text-muted-foreground/60 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white placeholder:text-muted-foreground/60 dark:placeholder-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -445,44 +452,46 @@ export default function CROConsolePage() {
       </div>
 
       {/* Instant Hold Modal */}
-      {selectedProp && selectedRoomType && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-foreground dark:text-white">
-            <div className="p-5 border-b border-border dark:border-slate-800 flex items-center justify-between">
-              <div>
+      <Dialog
+        open={Boolean(selectedProp && selectedRoomType)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedProp(null)
+            setSelectedRoomType(null)
+            setHoldError(null)
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg p-0 overflow-hidden bg-card dark:bg-slate-900 border-border dark:border-slate-800 text-foreground dark:text-white">
+          {selectedProp && selectedRoomType && (
+            <>
+              <DialogHeader className="p-5 border-b border-border dark:border-slate-800 text-left">
                 <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
                   CRO Direct Telephone Hold
                 </span>
-                <h3 className="text-lg font-bold text-foreground dark:text-white mt-0.5">
+                <DialogTitle className="text-lg font-bold text-foreground dark:text-white mt-0.5">
                   {selectedProp.propertyName}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setSelectedProp(null)
-                  setSelectedRoomType(null)
-                }}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-white hover:bg-muted dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  {selectedRoomType.name} • {checkIn} to {checkOut}
+                </DialogDescription>
+              </DialogHeader>
 
-            {bookingSuccess ? (
-              <div className="p-6 space-y-4 text-center">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <h4 className="text-xl font-bold text-foreground dark:text-white">Hold Confirmed!</h4>
-                <p className="text-xs text-muted-foreground dark:text-slate-400">
-                  Telephone reservation hold successfully established across chain CRS.
-                </p>
+              {bookingSuccess ? (
+                <div className="p-6 space-y-4 text-center">
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-xl font-bold text-foreground dark:text-white">Hold Confirmed!</h4>
+                  <p className="text-xs text-muted-foreground dark:text-slate-400">
+                    Telephone reservation hold successfully established across chain CRS.
+                  </p>
 
-                <div className="bg-muted/30 dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl p-4 text-left space-y-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground dark:text-slate-400">Confirmation Code:</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                      {bookingSuccess.confirmationCode}
+                  <div className="bg-muted/30 dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl p-4 text-left space-y-2 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground dark:text-slate-400">Confirmation Code:</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                        {bookingSuccess.confirmationCode}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -517,6 +526,12 @@ export default function CROConsolePage() {
               </div>
             ) : (
               <form onSubmit={handleConfirmHold} className="p-5 space-y-4">
+                {holdError && (
+                  <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{holdError}</span>
+                  </div>
+                )}
                 {/* Stay Quote Summary */}
                 <div className="p-3 rounded-xl bg-muted/30 dark:bg-slate-950 border border-border dark:border-slate-800 text-xs flex justify-between items-center">
                   <div>
@@ -543,7 +558,7 @@ export default function CROConsolePage() {
                     placeholder="e.g. Eleanor Vance"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -558,7 +573,7 @@ export default function CROConsolePage() {
                       placeholder="guest@example.com"
                       value={guestEmail}
                       onChange={(e) => setGuestEmail(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
@@ -571,7 +586,7 @@ export default function CROConsolePage() {
                       placeholder="+1 (555) 000-0000"
                       value={guestPhone}
                       onChange={(e) => setGuestPhone(e.target.value)}
-                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -585,7 +600,7 @@ export default function CROConsolePage() {
                     placeholder="Special requests, caller inquiry notes, arrival instructions..."
                     value={holdNotes}
                     onChange={(e) => setHoldNotes(e.target.value)}
-                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -615,30 +630,33 @@ export default function CROConsolePage() {
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Cross-Property Booking Transfer Modal */}
-      {showTransferModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-foreground dark:text-white">
-            <div className="p-5 border-b border-border dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                  CRS Cross-Property Relocation
-                </span>
-                <h3 className="text-lg font-bold text-foreground dark:text-white mt-0.5">
-                  Transfer Reservation Across Properties
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowTransferModal(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-white hover:bg-muted dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Dialog
+        open={showTransferModal}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowTransferModal(false)
+            setTransferError(null)
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg p-0 overflow-hidden bg-card dark:bg-slate-900 border-border dark:border-slate-800 text-foreground dark:text-white">
+            <DialogHeader className="p-5 border-b border-border dark:border-slate-800 text-left">
+              <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                CRS Cross-Property Relocation
+              </span>
+              <DialogTitle className="text-lg font-bold text-foreground dark:text-white mt-0.5">
+                Transfer Reservation Across Properties
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
+                Relocate an active booking to another sister property.
+              </DialogDescription>
+            </DialogHeader>
 
             {transferSuccess ? (
               <div className="p-6 space-y-4 text-center">
@@ -671,6 +689,12 @@ export default function CROConsolePage() {
               </div>
             ) : (
               <form onSubmit={handleConfirmTransfer} className="p-5 space-y-4">
+                {transferError && (
+                  <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{transferError}</span>
+                  </div>
+                )}
                 {transferBookings.length > 0 && (
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
@@ -771,9 +795,8 @@ export default function CROConsolePage() {
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

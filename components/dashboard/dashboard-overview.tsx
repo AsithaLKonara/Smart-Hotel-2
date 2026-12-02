@@ -171,8 +171,10 @@ function ActivityItem({ activity, index }: { activity: RecentActivity, index: nu
 // Main Dashboard Component
 function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null)
+  const [dailyRevenueData, setDailyRevenueData] = useState<Array<{ label: string; value: number }>>([])
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   // Fetch real data from API
   useEffect(() => {
@@ -182,6 +184,7 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
   const fetchDashboardData = async () => {
     try {
       setIsLoading(true)
+      setError(null)
       const response = await fetch('/api/analytics/dashboard')
       
       if (response.status === 401) {
@@ -197,14 +200,20 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
         const data = await response.json()
       const summary = data.summary ?? {}
       const recent = data.recentActivity ?? {}
+      setDailyRevenueData(
+        (data.charts?.dailyRevenue || []).slice(-7).map((d: any) => ({
+          label: d.label,
+          value: Number(d.value || 0),
+        }))
+      )
 
       const bookingGrowthRate = summary.bookingGrowthRate ?? 0
       const revenueGrowthRate = summary.revenueGrowthRate ?? 0
         
         const transformedMetrics: DashboardMetrics = {
           occupancy: {
-          current: Math.round(summary.occupancyRate ?? 0),
-            total: 100,
+          current: Math.round(summary.occupiedRooms ?? summary.occupancyRate ?? 0),
+            total: summary.totalRooms ?? 100,
           percentage: Math.round(summary.averageOccupancyRate ?? summary.occupancyRate ?? 0),
           trend: bookingGrowthRate > 0 ? 'up' : bookingGrowthRate < 0 ? 'down' : 'stable',
           change: Math.abs(bookingGrowthRate)
@@ -226,11 +235,11 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
           },
           restaurant: {
           ordersToday: summary.restaurantOrdersToday ?? 0,
-          revenueToday: summary.restaurantRevenueToday ?? 0,
+          revenueToday: summary.restaurantRevenue ?? summary.restaurantRevenueToday ?? 0,
           averageOrderValue: summary.averageOrderValueToday ?? 0,
-          popularItem: (recent.orders && recent.orders[0]?.items?.[0]?.name) || 'Signature Dish',
-          trend: (summary.restaurantOrdersToday ?? 0) >= 0 ? 'up' : 'stable',
-          change: summary.restaurantOrdersToday ?? 0
+          popularItem: (recent.orders && recent.orders[0]?.items?.[0]?.name) || 'No orders today',
+          trend: 'stable',
+          change: 0
           },
           tasks: {
           total: summary.taskStats?.total ?? 0,
@@ -283,8 +292,9 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
         .slice(0, 10)
 
       setRecentActivity(combinedActivity)
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error)
+    } catch (err: any) {
+      console.error('Failed to fetch dashboard data:', err)
+      setError(err?.message || 'Failed to load dashboard overview')
     } finally {
       setIsLoading(false)
     }
@@ -307,7 +317,22 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
     )
   }
 
-  if (!metrics) return null
+  if (error || !metrics) {
+    return (
+      <div className="container mx-auto px-4 py-12">
+        <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-4 text-sm text-rose-600 dark:text-rose-400">
+          <span>{error || 'Dashboard telemetry is unavailable.'}</span>
+          <button
+            type="button"
+            onClick={fetchDashboardData}
+            className="px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -474,15 +499,7 @@ function DashboardOverviewContent({ onNavigate }: DashboardOverviewProps) {
             <ChartCard
               title="Revenue Trends"
               subtitle="Daily revenue for the last 7 days"
-              data={[
-                { label: 'Mon', value: 2100 },
-                { label: 'Tue', value: 2450 },
-                { label: 'Wed', value: 2800 },
-                { label: 'Thu', value: 2650 },
-                { label: 'Fri', value: 3200 },
-                { label: 'Sat', value: 3850 },
-                { label: 'Sun', value: metrics.revenue.today }
-              ]}
+              data={dailyRevenueData}
               type="line"
               color="success"
             />

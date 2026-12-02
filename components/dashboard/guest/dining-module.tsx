@@ -117,7 +117,7 @@ export function DiningModule({ roomNumber = "101", guestInfo }: DiningModuleProp
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             </div>
             <div>
-              <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Kitchen Status</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Kitchen Status</p>
               <p className="text-[10px] font-bold text-emerald-500">Operational</p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function DiningModule({ roomNumber = "101", guestInfo }: DiningModuleProp
                 <Clock className="w-4 h-4 text-primary" />
              </div>
              <div>
-                <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Current Delay</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Current Delay</p>
                 <p className="text-[10px] font-bold text-foreground dark:text-white">~15-20 Mins</p>
              </div>
           </div>
@@ -159,7 +159,7 @@ export function DiningModule({ roomNumber = "101", guestInfo }: DiningModuleProp
                 <div className="absolute top-6 right-6 z-20">
                   <div className="bg-background/80 dark:bg-black/60 backdrop-blur-md border border-border dark:border-white/10 rounded-full px-4 py-1.5 flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                    <span className="text-[8px] font-black uppercase tracking-widest text-foreground dark:text-white/80">Available Today</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest text-foreground dark:text-white/80">Available Today</span>
                   </div>
                 </div>
 
@@ -185,7 +185,7 @@ export function DiningModule({ roomNumber = "101", guestInfo }: DiningModuleProp
 
                   <div className="flex flex-wrap gap-2">
                     {venue.tags.map((tag, i) => (
-                      <Badge key={i} variant="outline" className="border-border dark:border-white/5 bg-muted/30 dark:bg-white/[0.02] text-muted-foreground text-[8px] uppercase tracking-widest px-3 py-1">
+                      <Badge key={i} variant="outline" className="border-border dark:border-white/5 bg-muted/30 dark:bg-white/[0.02] text-muted-foreground text-[11px] uppercase tracking-widest px-3 py-1">
                         {tag}
                       </Badge>
                     ))}
@@ -195,14 +195,14 @@ export function DiningModule({ roomNumber = "101", guestInfo }: DiningModuleProp
                     <div className="flex items-center gap-3">
                       <Clock className="w-4 h-4 text-primary" />
                       <div>
-                        <p className="text-[8px] uppercase tracking-widest text-muted-foreground font-black">Service Hours</p>
+                        <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-black">Service Hours</p>
                         <p className="text-xs font-bold text-foreground dark:text-white">{venue.hours}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <MapPin className="w-4 h-4 text-primary" />
                       <div>
-                        <p className="text-[8px] uppercase tracking-widest text-muted-foreground font-black">Level</p>
+                        <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-black">Level</p>
                         <p className="text-xs font-bold text-foreground dark:text-white">{venue.location}</p>
                       </div>
                     </div>

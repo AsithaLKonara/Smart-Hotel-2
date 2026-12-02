@@ -8,10 +8,12 @@ import { Input } from '@/components/ui/input'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X, RefreshCw, DollarSign, SplitSquareVertical, FileCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTablePagination, TablePagination } from '@/components/ui/data-table-controls'
 
 export default function PaymentsLedgerPage() {
   const [payments, setPayments] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const paymentsPagination = useTablePagination(payments, 15)
 
   // Modal state
   const [convertModal, setConvertModal] = useState(false)
@@ -48,8 +50,9 @@ export default function PaymentsLedgerPage() {
       ) : (
         <div className="space-y-8">
           <div className="bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl overflow-hidden shadow-sm">
+          <div className="overflow-x-auto max-h-[65vh]">
           <table className="w-full text-left text-sm text-foreground dark:text-white">
-            <thead className="bg-muted/50 dark:bg-white/5 text-muted-foreground dark:text-white/50 text-xs uppercase border-b border-border dark:border-white/10">
+            <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm text-muted-foreground dark:text-white/50 text-xs uppercase border-b border-border dark:border-white/10">
               <tr>
                 <th className="p-4">Transaction ID</th>
                 <th className="p-4">Date</th>
@@ -59,7 +62,7 @@ export default function PaymentsLedgerPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60 dark:divide-white/10">
-              {payments.map(p => (
+              {paymentsPagination.paginatedItems.map(p => (
                 <tr key={p.id} className="hover:bg-muted/40 dark:hover:bg-white/5 transition-colors">
                   <td className="p-4 font-mono text-xs text-muted-foreground dark:text-slate-400">{p.id}</td>
                   <td className="p-4">{new Date(p.createdAt).toLocaleString()}</td>
@@ -77,6 +80,14 @@ export default function PaymentsLedgerPage() {
               )}
             </tbody>
           </table>
+          </div>
+          <TablePagination
+            totalItems={payments.length}
+            page={paymentsPagination.page}
+            pageSize={paymentsPagination.pageSize}
+            onPageChange={paymentsPagination.setPage}
+            onPageSizeChange={paymentsPagination.setPageSize}
+          />
         </div>
 
         <div className="mt-8 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl p-6 shadow-sm">

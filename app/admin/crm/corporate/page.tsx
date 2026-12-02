@@ -342,7 +342,7 @@ export default function CorporateCRMPage() {
                 <div>
                   <label className="text-xs font-bold text-muted-foreground dark:text-white/60 uppercase tracking-wider mb-2 block">Month</label>
                   <select 
-                    className="w-full bg-background dark:bg-[#1a1a24] border border-input dark:border-white/10 rounded-lg p-2.5 text-sm text-foreground dark:text-white focus:ring-1 focus:ring-primary outline-none"
+                    className="w-full bg-background dark:bg-[#1a1a24] border border-input dark:border-white/10 rounded-lg p-2.5 text-sm text-foreground dark:text-white focus:ring-1 focus:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     value={billingData.month}
                     onChange={(e) => setBillingData({...billingData, month: parseInt(e.target.value)})}
                   >

@@ -355,7 +355,7 @@ export default function AdminStayServicesPage() {
               placeholder="Search service name, code, description..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-9 pr-3 py-2 rounded-lg font-mono placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-ring"
+              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-9 pr-3 py-2 rounded-lg font-mono placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
             />
           </div>
 
@@ -363,7 +363,7 @@ export default function AdminStayServicesPage() {
             <select
               value={propertyFilter}
               onChange={(e) => setPropertyFilter(e.target.value)}
-              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 px-3 py-2 rounded-lg font-mono focus:outline-none focus:border-ring"
+              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 px-3 py-2 rounded-lg font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
             >
               <option value="all">All Destinations</option>
               <option value="global">Global (All Resorts)</option>
@@ -375,7 +375,7 @@ export default function AdminStayServicesPage() {
             <select
               value={activeFilter}
               onChange={(e) => setActiveFilter(e.target.value)}
-              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 px-3 py-2 rounded-lg font-mono focus:outline-none focus:border-ring"
+              className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-200 px-3 py-2 rounded-lg font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
             >
               <option value="all">All Status</option>
               <option value="active">Active Only</option>
@@ -523,7 +523,7 @@ export default function AdminStayServicesPage() {
                   placeholder="e.g. Royal Champagne Breakfast"
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 />
               </div>
 
@@ -535,7 +535,7 @@ export default function AdminStayServicesPage() {
                   placeholder="e.g. BREAKFAST"
                   value={formData.code}
                   onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring uppercase"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring uppercase"
                 />
               </div>
             </div>
@@ -548,7 +548,7 @@ export default function AdminStayServicesPage() {
                 placeholder="Describe what the guest receives with this service..."
                 value={formData.description}
                 onChange={e => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-sans focus:outline-none focus:border-ring resize-none"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring resize-none"
               />
             </div>
 
@@ -562,7 +562,7 @@ export default function AdminStayServicesPage() {
                   placeholder="50.00"
                   value={formData.price}
                   onChange={e => setFormData({ ...formData, price: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 />
               </div>
 
@@ -571,7 +571,7 @@ export default function AdminStayServicesPage() {
                 <select
                   value={formData.priceType}
                   onChange={e => setFormData({ ...formData, priceType: e.target.value as any })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 >
                   <option value="PER_STAY">Per Stay (One-time)</option>
                   <option value="PER_NIGHT">Per Night</option>
@@ -586,7 +586,7 @@ export default function AdminStayServicesPage() {
                   placeholder="🥐"
                   value={formData.icon}
                   onChange={e => setFormData({ ...formData, icon: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white text-center text-base focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white text-center text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 />
               </div>
             </div>
@@ -597,7 +597,7 @@ export default function AdminStayServicesPage() {
                 <select
                   value={formData.propertyId}
                   onChange={e => setFormData({ ...formData, propertyId: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 >
                   <option value="">Global (All Resorts)</option>
                   {properties.map(p => (
@@ -612,7 +612,7 @@ export default function AdminStayServicesPage() {
                   type="number"
                   value={formData.order}
                   onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 />
               </div>
             </div>
@@ -648,7 +648,7 @@ export default function AdminStayServicesPage() {
                     placeholder="https://images.unsplash.com/..."
                     value={formData.imageUrl}
                     onChange={e => setFormData({ ...formData, imageUrl: e.target.value })}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus:outline-none focus:border-ring"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs text-foreground dark:text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                   />
                 </div>
               </div>

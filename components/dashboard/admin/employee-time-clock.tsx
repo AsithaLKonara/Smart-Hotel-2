@@ -92,7 +92,7 @@ export function EmployeeTimeClock() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-foreground dark:text-white tracking-tight">Employee Telemetry Clock</h2>
-              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted dark:bg-[#1C2025] text-muted-foreground dark:text-zinc-400 border border-border dark:border-[#2B3037] uppercase">
+              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-muted dark:bg-[#1C2025] text-muted-foreground dark:text-zinc-400 border border-border dark:border-[#2B3037] uppercase">
                 v2.4
               </span>
             </div>

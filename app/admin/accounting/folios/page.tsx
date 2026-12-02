@@ -11,8 +11,11 @@ import Link from 'next/link'
 import { FileText, MoreVertical, Check, CreditCard, ChevronDown, SplitSquareVertical, Receipt, Sparkles, X, ShoppingCart, Search, Printer, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { useLuxuryConfirm } from '@/components/ui/luxury-confirm-dialog'
+import { useTableSort, useTablePagination, SortableHeader, TablePagination } from '@/components/ui/data-table-controls'
 
 export default function FoliosManagementPage() {
+  const confirm = useLuxuryConfirm()
   const [folios, setFolios] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [expandedFolio, setExpandedFolio] = useState<string | null>(null)
@@ -54,6 +57,13 @@ export default function FoliosManagementPage() {
   const submitSplitFolio = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedFolio) return
+    const approved = await confirm({
+      title: 'Confirm Folio Split',
+      description: `Transfer ${splitPercentage}% of charges from Folio FOL-${selectedFolio.id.substring(0, 8).toUpperCase()} into a separate split folio?`,
+      confirmText: 'Execute Split',
+      variant: 'warning',
+    })
+    if (!approved) return
     setActionLoading(true)
     try {
       const res = await fetch(`/api/folios/${selectedFolio.id}/split-percentage`, {
@@ -132,6 +142,20 @@ export default function FoliosManagementPage() {
     })
   }, [folios, searchTerm, statusFilter])
 
+  const {
+    sortKey: folioSortKey,
+    sortDir: folioSortDir,
+    toggleSort: toggleFolioSort,
+    sortedItems: sortedFolios,
+  } = useTableSort(filteredFolios, (f, key) => {
+    if (key === 'id') return f.id
+    if (key === 'guest') return f.booking?.guest?.name || ''
+    if (key === 'type') return f.type || ''
+    if (key === 'status') return f.status || ''
+    return ''
+  })
+  const folioPagination = useTablePagination(sortedFolios, 15)
+
   const selectedFolioForDrawer = folios.find(f => f.id === expandedFolio)
 
   return (
@@ -203,10 +227,11 @@ export default function FoliosManagementPage() {
             <div className="relative w-full sm:w-80">
               <Search className="w-3.5 h-3.5 text-muted-foreground dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
+                type="text"
                 placeholder="Search guest, room #, or folio ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-8 py-2 outline-none focus:border-ring font-mono transition-all"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-8 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring font-mono transition-all"
               />
               {searchTerm && (
                 <button
@@ -253,21 +278,21 @@ export default function FoliosManagementPage() {
           </div>
 
           <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[65vh]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">
+                <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">
                   <tr>
-                    <th className="p-3.5">Folio ID</th>
-                    <th className="p-3.5">Guest / Room</th>
-                    <th className="p-3.5">Type</th>
+                    <th className="p-3.5"><SortableHeader label="Folio ID" sortKey="id" activeKey={folioSortKey} sortDir={folioSortDir} onSort={toggleFolioSort} /></th>
+                    <th className="p-3.5"><SortableHeader label="Guest / Room" sortKey="guest" activeKey={folioSortKey} sortDir={folioSortDir} onSort={toggleFolioSort} /></th>
+                    <th className="p-3.5"><SortableHeader label="Type" sortKey="type" activeKey={folioSortKey} sortDir={folioSortDir} onSort={toggleFolioSort} /></th>
                     <th className="p-3.5">Total</th>
                     <th className="p-3.5">Outstanding Balance</th>
-                    <th className="p-3.5">Status</th>
+                    <th className="p-3.5"><SortableHeader label="Status" sortKey="status" activeKey={folioSortKey} sortDir={folioSortDir} onSort={toggleFolioSort} /></th>
                     <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border dark:divide-[#1E2227]">
-                  {filteredFolios.map(folio => {
+                  {folioPagination.paginatedItems.map(folio => {
                     const total = (folio.lineItems || [])
                       .filter((b: any) => b.category !== 'PAYMENT')
                       .reduce((a: number, b: any) => a + Number(b.amount || 0), 0);
@@ -299,13 +324,17 @@ export default function FoliosManagementPage() {
                         <td className="p-3.5 text-right">
                           <DropdownMenu.Root>
                             <DropdownMenu.Trigger asChild>
-                              <button className="p-1.5 hover:bg-muted dark:hover:bg-[#181A1D] border border-transparent hover:border-border dark:hover:border-[#2B3037] rounded-lg text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 transition-colors">
+                              <button
+                                type="button"
+                                aria-label={`Actions for folio ${folio.id.substring(0, 8)}`}
+                                className="p-1.5 hover:bg-muted dark:hover:bg-[#181A1D] border border-transparent hover:border-border dark:hover:border-[#2B3037] rounded-lg text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              >
                                 <MoreVertical className="w-3.5 h-3.5" />
                               </button>
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Portal>
                               <DropdownMenu.Content className="min-w-[190px] bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl p-1.5 shadow-2xl text-xs text-card-foreground dark:text-zinc-200 z-50 space-y-0.5 font-mono">
-                                <DropdownMenu.Item onClick={() => setExpandedFolio(expandedFolio === folio.id ? null : folio.id)} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer outline-none text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
+                                <DropdownMenu.Item onClick={() => setExpandedFolio(expandedFolio === folio.id ? null : folio.id)} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
                                   <FileText className="w-3.5 h-3.5 text-muted-foreground dark:text-zinc-400" /> View Statement
                                 </DropdownMenu.Item>
                                 {folio.status !== 'PAID' && (
@@ -313,7 +342,7 @@ export default function FoliosManagementPage() {
                                     setSelectedFolio(folio)
                                     setSplitPercentage('50')
                                     setActiveModal('SPLIT')
-                                  }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer outline-none text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
+                                  }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
                                     <SplitSquareVertical className="w-3.5 h-3.5 text-purple-400" /> Split Folio
                                   </DropdownMenu.Item>
                                 )}
@@ -322,14 +351,14 @@ export default function FoliosManagementPage() {
                                   setTargetCurrency('EUR')
                                   setConversionResult(null)
                                   setActiveModal('CONVERT')
-                                }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer outline-none text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
+                                }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-zinc-100">
                                   <Receipt className="w-3.5 h-3.5 text-blue-400" /> Convert Currency
                                 </DropdownMenu.Item>
                                 <DropdownMenu.Item onClick={() => {
                                   setSelectedFolio(folio)
                                   setFiscalResult(null)
                                   setActiveModal('FISCAL')
-                                }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer outline-none text-amber-500 dark:text-amber-400">
+                                }} className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-amber-500 dark:text-amber-400">
                                   <Check className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" /> Fiscal Signing
                                 </DropdownMenu.Item>
                               </DropdownMenu.Content>
@@ -345,6 +374,13 @@ export default function FoliosManagementPage() {
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              totalItems={sortedFolios.length}
+              page={folioPagination.page}
+              pageSize={folioPagination.pageSize}
+              onPageChange={folioPagination.setPage}
+              onPageSizeChange={folioPagination.setPageSize}
+            />
           </div>
         </div>
       )}
@@ -380,8 +416,10 @@ export default function FoliosManagementPage() {
                 </div>
               </div>
               <button 
+                type="button"
+                aria-label="Close folio statement drawer"
                 onClick={() => setExpandedFolio(null)}
-                className="p-1.5 text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg transition-colors"
+                className="p-1.5 text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 hover:bg-muted dark:hover:bg-[#181A1D] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -431,7 +469,7 @@ export default function FoliosManagementPage() {
                         <div className="space-y-1">
                           <p className="font-medium text-xs text-foreground dark:text-zinc-200">{item.description}</p>
                           <div className="flex items-center gap-2">
-                            <span className="text-[9px] bg-muted dark:bg-[#121417] border border-border dark:border-[#1E2227] px-2 py-0.5 rounded text-muted-foreground dark:text-zinc-400 uppercase font-mono">
+                            <span className="text-[11px] bg-muted dark:bg-[#121417] border border-border dark:border-[#1E2227] px-2 py-0.5 rounded text-muted-foreground dark:text-zinc-400 uppercase font-mono">
                               {item.category || 'CHARGE'}
                             </span>
                             <span className="text-[10px] font-mono text-muted-foreground dark:text-zinc-500">
@@ -451,17 +489,17 @@ export default function FoliosManagementPage() {
               {/* Payments History Section */}
               {selectedFolioForDrawer.payments?.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2.5 flex items-center gap-2">
-                    <CreditCard className="w-3.5 h-3.5 text-emerald-400" /> Recorded Payments
+                  <h3 className="text-xs font-mono uppercase tracking-wider text-muted-foreground dark:text-zinc-400 mb-2.5 flex items-center gap-2">
+                    <CreditCard className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Recorded Payments
                   </h3>
                   <div className="space-y-2">
                     {selectedFolioForDrawer.payments.map((p: any) => (
                       <div key={p.id} className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex justify-between items-center">
                         <div>
-                          <p className="font-medium text-xs text-emerald-300">Payment ({p.paymentMethod || 'CARD'})</p>
-                          <p className="text-[10px] font-mono text-zinc-500">{new Date(p.createdAt).toLocaleString()}</p>
+                          <p className="font-medium text-xs text-emerald-700 dark:text-emerald-300">Payment ({p.paymentMethod || 'CARD'})</p>
+                          <p className="text-[11px] font-mono text-muted-foreground dark:text-zinc-400">{new Date(p.createdAt).toLocaleString()}</p>
                         </div>
-                        <p className="font-mono font-bold text-xs text-emerald-400">-${Number(p.amount || 0).toFixed(2)}</p>
+                        <p className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">-${Number(p.amount || 0).toFixed(2)}</p>
                       </div>
                     ))}
                   </div>
@@ -555,7 +593,7 @@ export default function FoliosManagementPage() {
                 max="99"
                 value={splitPercentage}
                 onChange={(e) => setSplitPercentage(e.target.value)}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
                 required
               />
             </div>
@@ -592,7 +630,7 @@ export default function FoliosManagementPage() {
               <select
                 value={targetCurrency}
                 onChange={(e) => setTargetCurrency(e.target.value)}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 outline-none focus:border-ring dark:focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 font-mono"
               >
                 {['EUR', 'GBP', 'JPY', 'AUD', 'CAD'].map(c => (
                   <option key={c} value={c} className="bg-background dark:bg-[#181A1D] text-foreground dark:text-zinc-100">{c}</option>

@@ -1,10 +1,12 @@
 "use client"
 
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { 
   ArrowLeft, User, Phone, Mail, Crown, Star, Clock, Bed, 
   CreditCard, Activity, AlertTriangle, CheckCircle2 
@@ -16,8 +18,12 @@ import { useLuxuryConfirm } from '@/components/ui/luxury-confirm-dialog'
 export default function GuestProfileDashboard() {
   const params = useParams()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const confirm = useLuxuryConfirm()
   const guestId = params?.id as string
+  const [redeemOpen, setRedeemOpen] = useState(false)
+  const [redeemForm, setRedeemForm] = useState({ folioId: '', points: '' })
+  const [redeeming, setRedeeming] = useState(false)
 
   const { data: guest, isLoading } = useQuery({
     queryKey: ['crm-guest', guestId],
@@ -46,24 +52,14 @@ export default function GuestProfileDashboard() {
         </Button>
         <div className="flex gap-2">
           {guest.loyalty && guest.loyalty.points >= 100 && (
-            <Button variant="outline" className="text-indigo-600 border-indigo-200 hover:bg-indigo-50" onClick={async () => {
-              const folioId = prompt('Enter active Folio ID to apply credit:')
-              const points = prompt(`Points to redeem (Max ${guest.loyalty.points}):`)
-              if (folioId && points) {
-                const res = await fetch('/api/loyalty/redeem', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ userId: guest.id, folioId, pointsToRedeem: parseInt(points) })
-                })
-                if (res.ok) {
-                  toast.success('Points redeemed successfully.')
-                  window.location.reload()
-                } else {
-                  const err = await res.json()
-                  toast.error('Redemption failed: ' + err.error)
-                }
-              }
-            }}>
+            <Button
+              variant="outline"
+              className="text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-50 dark:hover:bg-indigo-500/10"
+              onClick={() => {
+                setRedeemForm({ folioId: '', points: '100' })
+                setRedeemOpen(true)
+              }}
+            >
               <Star className="w-4 h-4 mr-2" /> Redeem Points
             </Button>
           )}
@@ -276,6 +272,77 @@ export default function GuestProfileDashboard() {
         </div>
         
       </div>
+
+      <Dialog open={redeemOpen} onOpenChange={setRedeemOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Redeem Loyalty Points</DialogTitle>
+            <DialogDescription>
+              Apply point credit against an active folio (Available: {guest.loyalty?.points ?? 0} pts).
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!redeemForm.folioId.trim() || !redeemForm.points) return
+              setRedeeming(true)
+              try {
+                const res = await fetch('/api/loyalty/redeem', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    userId: guest.id,
+                    folioId: redeemForm.folioId.trim(),
+                    pointsToRedeem: parseInt(redeemForm.points, 10),
+                  }),
+                })
+                if (res.ok) {
+                  toast.success('Points redeemed successfully.')
+                  setRedeemOpen(false)
+                  queryClient.invalidateQueries({ queryKey: ['crm-guest', guestId] })
+                } else {
+                  const err = await res.json()
+                  toast.error('Redemption failed: ' + (err.error || 'Unknown error'))
+                }
+              } catch {
+                toast.error('Failed to redeem points')
+              } finally {
+                setRedeeming(false)
+              }
+            }}
+            className="space-y-4 mt-2"
+          >
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Active Folio ID *</label>
+              <input
+                required
+                value={redeemForm.folioId}
+                onChange={(e) => setRedeemForm((f) => ({ ...f, folioId: e.target.value }))}
+                placeholder="Enter Folio UUID"
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Points to Redeem *</label>
+              <input
+                type="number"
+                min={1}
+                max={guest.loyalty?.points ?? 0}
+                required
+                value={redeemForm.points}
+                onChange={(e) => setRedeemForm((f) => ({ ...f, points: e.target.value }))}
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setRedeemOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={redeeming}>
+                {redeeming ? 'Redeeming...' : 'Apply Credit'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

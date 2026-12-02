@@ -19,6 +19,7 @@ import { useApi } from '@/hooks/use-api'
 import { useLuxuryConfirm } from '@/components/ui/luxury-confirm-dialog'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
 import { cn } from '@/lib/utils'
+import { useTablePagination, TablePagination } from '@/components/ui/data-table-controls'
 
 interface RoomType {
   id: string;
@@ -375,6 +376,8 @@ export default function AdminRoomsPage() {
     return matchesSearch && matchesStatus && matchesType
   })
 
+  const roomsPagination = useTablePagination(filteredRooms, 24)
+
   // Status badge classes matching Section 6.A
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -526,14 +529,14 @@ export default function AdminRoomsPage() {
                   placeholder="Search room number or suite..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white pl-9 pr-3 py-2 rounded-xl placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white pl-9 pr-3 py-2 rounded-xl placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                 />
               </div>
 
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus:outline-none focus:border-zinc-400"
+                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
               >
                 <option value="all">All Statuses</option>
                 <option value="AVAILABLE">Available</option>
@@ -546,7 +549,7 @@ export default function AdminRoomsPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus:outline-none focus:border-zinc-400"
+                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
               >
                 <option value="all">All Room Types</option>
                 {roomTypes.map(rt => (
@@ -571,7 +574,7 @@ export default function AdminRoomsPage() {
 
           {/* Rooms Grid with Photography */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filteredRooms.map((room) => {
+            {roomsPagination.paginatedItems.map((room) => {
               const primaryImage = 
                 room.roomImages?.[0]?.imageUrl || 
                 room.roomType?.images?.[0] || 
@@ -657,16 +660,18 @@ export default function AdminRoomsPage() {
 
                     <button
                       onClick={() => handleEdit(room)}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 hover:bg-muted dark:bg-[#181A1D] dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 hover:bg-muted dark:bg-[#181A1D] dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       title="Edit Room"
+                      aria-label={`Edit room ${room.number}`}
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
 
                     <button
                       onClick={() => handleDelete(room.id, room.number)}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 dark:bg-[#181A1D] hover:bg-rose-500/10 border border-border dark:border-rose-500/20 text-rose-600 dark:text-rose-400 hover:border-rose-500/40 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 dark:bg-[#181A1D] hover:bg-rose-500/10 border border-border dark:border-rose-500/20 text-rose-600 dark:text-rose-400 hover:border-rose-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       title="Delete Room"
+                      aria-label={`Delete room ${room.number}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -675,6 +680,18 @@ export default function AdminRoomsPage() {
               )
             })}
           </div>
+
+          {filteredRooms.length > 0 && (
+            <div className="rounded-xl border border-border dark:border-[#1E2227] overflow-hidden bg-card dark:bg-[#121417]">
+              <TablePagination
+                totalItems={filteredRooms.length}
+                page={roomsPagination.page}
+                pageSize={roomsPagination.pageSize}
+                onPageChange={roomsPagination.setPage}
+                onPageSizeChange={roomsPagination.setPageSize}
+              />
+            </div>
+          )}
 
           {filteredRooms.length === 0 && (
             <div className="p-16 text-center rounded-2xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] space-y-4">
@@ -763,7 +780,8 @@ export default function AdminRoomsPage() {
                   </button>
                   <button
                     onClick={() => handleDeleteType(type)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 dark:bg-[#181A1D] hover:bg-rose-500/10 border border-border dark:border-rose-500/20 text-rose-600 dark:text-rose-400 hover:border-rose-500/40 transition-colors"
+                    aria-label={`Delete room type ${type.name}`}
+                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/60 dark:bg-[#181A1D] hover:bg-rose-500/10 border border-border dark:border-rose-500/20 text-rose-600 dark:text-rose-400 hover:border-rose-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -901,7 +919,7 @@ export default function AdminRoomsPage() {
                     {loadingBookings ? 'Loading reservation records...' : 'No upcoming bookings recorded on this physical room.'}
                   </p>
                 ) : (
-                  <div className="border border-border dark:border-[#1E2227] rounded-xl overflow-hidden bg-card dark:bg-[#181A1D]">
+                  <div className="border border-border dark:border-[#1E2227] rounded-xl overflow-x-auto bg-card dark:bg-[#181A1D]">
                     <table className="w-full text-left text-xs font-mono">
                       <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 uppercase text-[10px]">
                         <tr>
@@ -989,7 +1007,7 @@ export default function AdminRoomsPage() {
                   value={formData.number || ''}
                   onChange={(e) => setFormData({ ...formData, number: e.target.value })}
                   placeholder="e.g. 101"
-                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                   required
                 />
               </div>
@@ -1009,7 +1027,7 @@ export default function AdminRoomsPage() {
                       price: selected?.baseRate != null ? selected.baseRate.toString() : (prev.price || '')
                     }))
                   }}
-                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                   required
                 >
                   <option value="">{roomTypes.length === 0 ? '-- No Types (Create First) --' : 'Select Type'}</option>
@@ -1033,7 +1051,7 @@ export default function AdminRoomsPage() {
                 placeholder="e.g. 15000"
                 value={formData.price || ''}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus:outline-none focus:border-zinc-400"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                 required
               />
             </div>
@@ -1045,7 +1063,7 @@ export default function AdminRoomsPage() {
                   type="number"
                   value={formData.floor}
                   onChange={(e) => setFormData({ ...formData, floor: e.target.value })}
-                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                   placeholder="1"
                   min="0"
                 />
@@ -1057,7 +1075,7 @@ export default function AdminRoomsPage() {
                   type="number"
                   value={formData.size}
                   onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                   placeholder="30"
                   min="0"
                 />
@@ -1084,7 +1102,7 @@ export default function AdminRoomsPage() {
                   <div key={`pending-${idx}`} className="relative w-16 h-16 bg-muted dark:bg-[#090A0C] border border-border dark:border-[#2B3037] rounded-lg overflow-hidden group">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={pf.preview} alt={`Pending Preview ${idx}`} className="w-full h-full object-cover" />
-                    <div className="absolute top-1 right-1 bg-zinc-700 text-[8px] font-mono px-1 rounded uppercase font-bold text-white z-10">Queue</div>
+                    <div className="absolute top-1 right-1 bg-zinc-700 text-[11px] font-mono px-1 rounded uppercase font-bold text-white z-10">Queue</div>
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-20">
                       <button type="button" onClick={() => handleDeletePendingImage(idx)} className="text-rose-400 hover:text-rose-300">
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1094,7 +1112,7 @@ export default function AdminRoomsPage() {
                 ))}
                 <label className="w-16 h-16 flex flex-col items-center justify-center border border-dashed border-border dark:border-[#2B3037] rounded-lg cursor-pointer hover:bg-muted dark:hover:bg-[#181A1D] hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">
                   <ImageIcon className="w-4 h-4 text-muted-foreground dark:text-zinc-500 mb-0.5" />
-                  <span className="text-[9px] text-muted-foreground dark:text-zinc-500 font-mono uppercase">Upload</span>
+                  <span className="text-[11px] text-muted-foreground dark:text-zinc-500 font-mono uppercase">Upload</span>
                   <input 
                     type="file" 
                     accept="image/webp,image/jpeg,image/png,image/heic" 
@@ -1114,7 +1132,7 @@ export default function AdminRoomsPage() {
               <select
                 value={formData.status || 'AVAILABLE'}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus:outline-none focus:border-zinc-400"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl text-foreground dark:text-white font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                 required
               >
                 <option value="AVAILABLE">Available</option>
@@ -1172,7 +1190,7 @@ export default function AdminRoomsPage() {
                 placeholder="e.g. Deluxe Ocean Suite"
                 value={typeFormData.name}
                 onChange={e => setTypeFormData({ ...typeFormData, name: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
               />
             </div>
 
@@ -1186,7 +1204,7 @@ export default function AdminRoomsPage() {
                   placeholder="25000"
                   value={typeFormData.baseRate}
                   onChange={e => setTypeFormData({ ...typeFormData, baseRate: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                 />
               </div>
 
@@ -1198,7 +1216,7 @@ export default function AdminRoomsPage() {
                   required
                   value={typeFormData.capacity}
                   onChange={e => setTypeFormData({ ...typeFormData, capacity: e.target.value })}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white focus:outline-none focus:border-zinc-400"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
                 />
               </div>
             </div>
@@ -1210,7 +1228,7 @@ export default function AdminRoomsPage() {
                 placeholder="Describe suite features, view, and architecture..."
                 value={typeFormData.description}
                 onChange={e => setTypeFormData({ ...typeFormData, description: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 resize-none"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 resize-none"
               />
             </div>
 
@@ -1221,7 +1239,7 @@ export default function AdminRoomsPage() {
                 placeholder="King Bed, Ocean View, High-Speed WiFi, Mini Bar"
                 value={typeFormData.amenities}
                 onChange={e => setTypeFormData({ ...typeFormData, amenities: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-xl px-3 py-2 text-xs font-mono text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400"
               />
             </div>
 

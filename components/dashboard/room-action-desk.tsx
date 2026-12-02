@@ -32,6 +32,8 @@ import { format } from 'date-fns'
 import toast from 'react-hot-toast'
 import { WebcamCapture } from '@/components/dashboard/webcam-capture'
 import { AgodaVccViewer } from '@/components/dashboard/agoda-vcc-viewer'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 
 interface Room {
   id: string
@@ -113,6 +115,11 @@ export function RoomActionDesk({
   const [isCreating, setIsCreating] = useState(false)
   const [isCheckingIn, setIsCheckingIn] = useState(false)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false)
+  const [invoiceIdInput, setInvoiceIdInput] = useState('')
+  const [mobileKeyModalOpen, setMobileKeyModalOpen] = useState(false)
+  const [deviceIdInput, setDeviceIdInput] = useState('')
+  const [issuingKey, setIssuingKey] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
   const [showWebcam, setShowWebcam] = useState(false)
 
@@ -157,11 +164,18 @@ export function RoomActionDesk({
     .filter(b => b.id !== currentBooking?.id && (b.status === 'CONFIRMED' || b.status === 'PENDING'))
     .sort((a, b) => new Date(a.checkIn).getTime() - new Date(b.checkIn).getTime())
 
-  // Lock body scroll when open
+  // Lock body scroll and close on Escape when open
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
-  }, [])
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [onClose])
 
   const handleCheckIn = async () => {
     setIsCheckingIn(true)
@@ -176,7 +190,7 @@ export function RoomActionDesk({
         const res = await fetch(`/api/admin/bookings/${currentBooking.id}/checkout`, { method: 'POST' })
         if (!res.ok) {
           const err = await res.json()
-          alert(`Checkout failed: ${err.error}`)
+          toast.error(`Checkout failed: ${err.error || 'Unknown error'}`)
           return
         }
       }
@@ -247,6 +261,9 @@ export function RoomActionDesk({
     // Full-screen overlay
     <div
       data-testid="room-action-desk"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Suite ${room.number} Action Desk`}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
@@ -277,8 +294,10 @@ export function RoomActionDesk({
 
           {/* Close */}
           <button
+            type="button"
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl border border-border dark:border-white/10 text-muted-foreground hover:text-foreground hover:bg-muted dark:text-white/40 dark:hover:text-white dark:hover:bg-white/10 transition-all"
+            aria-label={`Close Suite ${room.number} desk`}
+            className="w-10 h-10 flex items-center justify-center rounded-xl border border-border dark:border-white/10 text-muted-foreground hover:text-foreground hover:bg-muted dark:text-white/40 dark:hover:text-white dark:hover:bg-white/10 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -319,10 +338,10 @@ export function RoomActionDesk({
                     : 'bg-primary/10 border-primary/20'
                 )}>
                   <div>
-                    <p className={cn('text-xs font-bold uppercase tracking-widest mb-0.5', room.status === 'AVAILABLE' ? 'text-emerald-400' : 'text-primary')}>
-                      {room.status === 'AVAILABLE' ? '✅ Room is Ready' : '🔑 Guest is Staying'}
+                    <p className={cn('text-xs font-bold uppercase tracking-widest mb-0.5', room.status === 'AVAILABLE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-primary')}>
+                      {room.status === 'AVAILABLE' ? 'Room Ready' : 'Guest Staying'}
                     </p>
-                    <p className="text-white font-semibold text-sm">
+                    <p className="text-foreground dark:text-white font-semibold text-sm">
                       {room.status === 'AVAILABLE'
                         ? 'This room is clean and ready to accept a guest.'
                         : fallbackGuestName
@@ -354,7 +373,7 @@ export function RoomActionDesk({
 
               {/* Status change section */}
               <div>
-                <p className="text-xs text-white/40 font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
+                <p className="text-xs text-muted-foreground dark:text-zinc-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
                   <AlertCircle className="w-3.5 h-3.5" /> Change Room Status
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -370,7 +389,7 @@ export function RoomActionDesk({
                           isActive && btn.activeStyle
                         )}
                       >
-                        <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-background/60 dark:bg-white/10 flex items-center justify-center flex-shrink-0">
                           <btn.icon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
@@ -390,34 +409,35 @@ export function RoomActionDesk({
                 <div className="grid grid-cols-2 gap-3 mb-3">
                   <button
                     onClick={async () => {
-                      if (!currentBooking) return window.location.href = '/admin/accounting'
+                      if (!currentBooking) return window.location.href = '/admin/accounting/folios'
                       try {
                         const res = await fetch(`/api/bookings/${currentBooking.id}/folios`)
                         const folios = await res.json()
-                        if (res.ok) alert(`Loaded ${folios.length} folios. Folio 1 ID: ${folios[0]?.id}`)
+                        if (res.ok) toast.success(`Loaded ${folios.length} folios${folios[0]?.id ? ` (Primary: ${folios[0].id.slice(0, 8).toUpperCase()})` : ''}`)
+                        else toast.error('Failed to load folios.')
                       } catch {
-                        alert('Failed to load folios.')
+                        toast.error('Failed to load folios.')
                       }
                     }}
-                    className="flex items-center gap-3 p-4 rounded-2xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] text-white/60 hover:text-white transition-all text-left"
+                    className="flex items-center gap-3 p-4 rounded-2xl border border-border dark:border-white/10 bg-muted/40 dark:bg-white/[0.03] hover:bg-muted dark:hover:bg-white/[0.07] text-foreground dark:text-zinc-200 transition-all text-left"
                   >
                     <Receipt className="w-5 h-5" />
                     <div>
                       <p className="font-semibold text-sm">View Folios</p>
-                      <p className="text-[11px] opacity-50">Guest bills & windows</p>
+                      <p className="text-[11px] text-muted-foreground">Guest bills & windows</p>
                     </div>
                   </button>
                   <button
                     onClick={() => {
-                      const invoiceId = prompt('Enter Invoice ID to download PDF receipt:')
-                      if (invoiceId) window.open(`/api/invoices/${invoiceId}/receipt`, '_blank')
+                      setInvoiceIdInput('')
+                      setReceiptModalOpen(true)
                     }}
-                    className="flex items-center gap-3 p-4 rounded-2xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] text-white/60 hover:text-white transition-all text-left"
+                    className="flex items-center gap-3 p-4 rounded-2xl border border-border dark:border-white/10 bg-muted/40 dark:bg-white/[0.03] hover:bg-muted dark:hover:bg-white/[0.07] text-foreground dark:text-zinc-200 transition-all text-left"
                   >
                     <Receipt className="w-5 h-5" />
                     <div>
                       <p className="font-semibold text-sm">Download Receipt</p>
-                      <p className="text-[11px] opacity-50">Generate PDF invoice</p>
+                      <p className="text-[11px] text-muted-foreground">Generate PDF invoice</p>
                     </div>
                   </button>
                 </div>
@@ -435,9 +455,10 @@ export function RoomActionDesk({
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({ bookingId: currentBooking.id, paymentMethodId: 'pm_card_mock', amount: 100 })
                         })
-                        if (res.ok) alert('Pre-Auth of $100 placed successfully.')
+                        if (res.ok) toast.success('Pre-Auth of $100 placed successfully.')
+                        else toast.error('Pre-Auth request failed.')
                       }}
-                      className="flex items-center gap-2 p-3 rounded-xl border border-white/8 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 transition-all text-left justify-center"
+                      className="flex items-center gap-2 p-3 rounded-xl border border-blue-500/20 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition-all text-left justify-center"
                     >
                       <p className="font-semibold text-xs text-center">Pre-Auth Card<br/>($100)</p>
                     </button>
@@ -448,9 +469,10 @@ export function RoomActionDesk({
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({ bookingId: currentBooking.id, amount: 50, currency: 'USD', readerId: 'tmr_mock' })
                         })
-                        if (res.ok) alert('Sent $50 charge to physical terminal.')
+                        if (res.ok) toast.success('Sent $50 charge to physical terminal.')
+                        else toast.error('Terminal charge failed.')
                       }}
-                      className="flex items-center gap-2 p-3 rounded-xl border border-white/8 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 transition-all text-left justify-center"
+                      className="flex items-center gap-2 p-3 rounded-xl border border-purple-500/20 bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 transition-all text-left justify-center"
                     >
                       <p className="font-semibold text-xs text-center">Terminal<br/>($50)</p>
                     </button>
@@ -469,10 +491,11 @@ export function RoomActionDesk({
                             keyCount: 1
                           })
                         })
-                        if (res.ok) alert(`Keycard Encoded successfully (UID: ${(await res.json()).uid})`)
-                        else alert('Encoding failed: ' + (await res.json()).error)
+                        const payload = await res.json().catch(() => ({}))
+                        if (res.ok) toast.success(`Keycard encoded (UID: ${payload.uid})`)
+                        else toast.error('Encoding failed: ' + (payload.error || 'Unknown error'))
                       }}
-                      className="flex items-center gap-2 p-3 rounded-xl border border-white/8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 transition-all text-left justify-center"
+                      className="flex items-center gap-2 p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-all text-left justify-center"
                     >
                       <p className="font-semibold text-xs text-center">Encode<br/>Keycard</p>
                     </button>
@@ -505,19 +528,19 @@ export function RoomActionDesk({
                       <User className="w-7 h-7 text-emerald-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-bold text-lg truncate">
+                      <p className="text-foreground dark:text-white font-bold text-lg truncate">
                         {currentGuest?.name || fallbackGuestName || 'In-House Resident'}
                       </p>
-                      <p className="text-white/60 text-sm truncate">
+                      <p className="text-muted-foreground dark:text-zinc-300 text-sm truncate">
                         {currentGuest?.email || 'No email on file'}
                       </p>
                       {currentGuest?.phone && (
-                        <p className="text-white/40 text-xs mt-0.5 font-mono">
-                          📞 {currentGuest.phone}
+                        <p className="text-muted-foreground dark:text-zinc-400 text-xs mt-0.5 font-mono">
+                          {currentGuest.phone}
                         </p>
                       )}
                       {currentBooking?.checkOut && (
-                        <p className="text-emerald-400 text-xs mt-2 font-semibold">
+                        <p className="text-emerald-600 dark:text-emerald-400 text-xs mt-2 font-semibold">
                           {currentBooking.status === 'CHECKED_IN' ? 'Checked in' : 'Reserved'} · Departure {format(new Date(currentBooking.checkOut), 'MMM dd, yyyy')}
                         </p>
                       )}
@@ -528,21 +551,21 @@ export function RoomActionDesk({
                   {currentBooking && (
                     <div className="pt-3 border-t border-emerald-500/20 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                       {currentBooking.confirmationCode && (
-                        <div className="bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
-                          <span className="text-white/40 text-[10px] block font-bold uppercase tracking-wider">Confirmation</span>
-                          <span className="text-white font-mono font-bold">{currentBooking.confirmationCode}</span>
+                        <div className="bg-background/80 dark:bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
+                          <span className="text-muted-foreground dark:text-zinc-400 text-[11px] block font-bold uppercase tracking-wider">Confirmation</span>
+                          <span className="text-foreground dark:text-white font-mono font-bold">{currentBooking.confirmationCode}</span>
                         </div>
                       )}
                       {currentBooking.checkIn && (
-                        <div className="bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
-                          <span className="text-white/40 text-[10px] block font-bold uppercase tracking-wider">Arrival</span>
-                          <span className="text-white font-semibold">{format(new Date(currentBooking.checkIn), 'MMM dd, yyyy')}</span>
+                        <div className="bg-background/80 dark:bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
+                          <span className="text-muted-foreground dark:text-zinc-400 text-[11px] block font-bold uppercase tracking-wider">Arrival</span>
+                          <span className="text-foreground dark:text-white font-semibold">{format(new Date(currentBooking.checkIn), 'MMM dd, yyyy')}</span>
                         </div>
                       )}
                       {currentBooking.totalAmount !== undefined && (
-                        <div className="bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
-                          <span className="text-white/40 text-[10px] block font-bold uppercase tracking-wider">Total Folio</span>
-                          <span className="text-emerald-300 font-bold font-mono">
+                        <div className="bg-background/80 dark:bg-black/30 rounded-xl p-2.5 border border-emerald-500/15">
+                          <span className="text-muted-foreground dark:text-zinc-400 text-[11px] block font-bold uppercase tracking-wider">Total Folio</span>
+                          <span className="text-emerald-600 dark:text-emerald-300 font-bold font-mono">
                             ${Number(currentBooking.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </span>
                         </div>
@@ -553,7 +576,7 @@ export function RoomActionDesk({
                   {/* Email dispatch */}
                   {currentBooking?.id && (
                     <div className="pt-3 border-t border-emerald-500/20">
-                      <p className="text-xs text-emerald-400/70 font-semibold uppercase tracking-widest mb-2">Send Operational Notice</p>
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400/80 font-semibold uppercase tracking-widest mb-2">Send Operational Notice</p>
                       <div className="flex flex-wrap gap-2">
                         {(['PRE_ARRIVAL', 'BOOKING_CONFIRMATION', 'PAYMENT_RECEIPT', 'POST_DEPARTURE'] as const).map(template => (
                           <button
@@ -572,7 +595,7 @@ export function RoomActionDesk({
                                 toast.error('Failed to send email')
                               }
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/20 transition-all"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/20 transition-all"
                           >
                             {template.replace(/_/g, ' ')}
                           </button>
@@ -582,9 +605,9 @@ export function RoomActionDesk({
                   )}
                 </div>
               ) : (
-                <div className="rounded-2xl bg-white/[0.03] border border-white/8 p-5 text-center">
-                  <User className="w-8 h-8 text-white/20 mx-auto mb-2" />
-                  <p className="text-white/40 text-sm font-medium">No guest currently assigned to this room</p>
+                <div className="rounded-2xl bg-muted/40 dark:bg-white/[0.03] border border-border dark:border-white/10 p-5 text-center">
+                  <User className="w-8 h-8 text-muted-foreground dark:text-zinc-500 mx-auto mb-2" />
+                  <p className="text-muted-foreground dark:text-zinc-400 text-sm font-medium">No guest currently assigned to this room</p>
                 </div>
               )}
 
@@ -595,26 +618,26 @@ export function RoomActionDesk({
                   'w-full flex items-center gap-4 p-5 rounded-2xl border transition-all text-left',
                   isVip
                     ? 'bg-amber-500/10 border-amber-500/30 shadow-lg shadow-amber-950/20'
-                    : 'bg-white/[0.03] border-white/8 hover:border-white/15'
+                    : 'bg-muted/40 dark:bg-white/[0.03] border-border dark:border-white/10 hover:border-border/80'
                 )}
               >
                 <div className={cn(
                   'w-12 h-12 rounded-2xl flex items-center justify-center transition-all flex-shrink-0',
-                  isVip ? 'bg-amber-500 text-black' : 'bg-white/8 text-white/30'
+                  isVip ? 'bg-amber-500 text-black' : 'bg-muted dark:bg-white/10 text-muted-foreground dark:text-zinc-400'
                 )}>
                   <Star className={cn('w-6 h-6', isVip && 'fill-black')} />
                 </div>
                 <div className="flex-1">
-                  <p className={cn('font-bold text-sm', isVip ? 'text-amber-400' : 'text-white/60')}>
+                  <p className={cn('font-bold text-sm', isVip ? 'text-amber-600 dark:text-amber-400' : 'text-foreground dark:text-zinc-200')}>
                     VIP Treatment
                   </p>
-                  <p className="text-[12px] text-white/30 mt-0.5">
-                    {isVip ? '⭐ Active — extra care and perks enabled' : 'Tap to mark this guest as VIP'}
+                  <p className="text-xs text-muted-foreground dark:text-zinc-400 mt-0.5">
+                    {isVip ? 'Active — extra care and perks enabled' : 'Tap to mark this guest as VIP'}
                   </p>
                 </div>
                 <div className={cn(
                   'w-12 h-6 rounded-full transition-all relative flex-shrink-0',
-                  isVip ? 'bg-amber-500' : 'bg-white/10'
+                  isVip ? 'bg-amber-500' : 'bg-muted-foreground/30 dark:bg-white/10'
                 )}>
                   <div className={cn(
                     'absolute top-1 w-4 h-4 rounded-full bg-white transition-all shadow',
@@ -626,24 +649,24 @@ export function RoomActionDesk({
               {/* Upcoming arrivals */}
               {upcomingBookings.length > 0 && (
                 <div>
-                  <p className="text-xs text-white/40 font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <p className="text-xs text-muted-foreground dark:text-zinc-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
                     <CalendarDays className="w-3.5 h-3.5" /> Upcoming Arrivals
                   </p>
                   <div className="space-y-2">
                     {upcomingBookings.slice(0, 3).map(booking => (
-                      <div key={booking.id} className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/8 hover:bg-white/[0.05] transition-all group">
-                        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white/30 group-hover:text-primary transition-colors">
+                      <div key={booking.id} className="flex items-center gap-3 p-4 rounded-2xl bg-muted/40 dark:bg-white/[0.03] border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/[0.05] transition-all group">
+                        <div className="w-10 h-10 rounded-xl bg-muted dark:bg-white/5 flex items-center justify-center text-muted-foreground dark:text-zinc-400 group-hover:text-primary transition-colors">
                           <Clock className="w-5 h-5" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">{getBookingGuest(booking)?.name || 'Guest'}</p>
-                          <p className="text-xs text-white/40">
+                          <p className="text-sm font-semibold text-foreground dark:text-white truncate">{getBookingGuest(booking)?.name || 'Guest'}</p>
+                          <p className="text-xs text-muted-foreground dark:text-zinc-400">
                             Arrives {format(new Date(booking.checkIn), 'MMM dd')} · Leaves {format(new Date(booking.checkOut), 'MMM dd')}
                           </p>
                         </div>
                         <button
                           onClick={() => onCheckIn(room.number)}
-                          className="text-xs font-semibold text-primary hover:text-white flex items-center gap-1 transition-colors"
+                          className="text-xs font-semibold text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
                         >
                           Check In <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -667,36 +690,28 @@ export function RoomActionDesk({
                         if (res.ok) {
                           window.open(data.data.link, '_blank')
                         } else {
-                          alert('Failed to generate QR link: ' + data.error)
+                          toast.error('Failed to generate QR link: ' + (data.error || 'Unknown error'))
                         }
                       }}
-                      className="flex items-center gap-3 p-4 rounded-2xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] text-white/60 hover:text-white transition-all text-left"
+                      className="flex items-center gap-3 p-4 rounded-2xl border border-border dark:border-white/10 bg-muted/40 dark:bg-white/[0.03] hover:bg-muted dark:hover:bg-white/[0.07] text-foreground dark:text-zinc-200 transition-all text-left"
                     >
                       <QrCode className="w-5 h-5 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-sm">QR Compendium</p>
-                        <p className="text-[11px] opacity-50">Open guest portal link</p>
+                        <p className="text-[11px] text-muted-foreground">Open guest portal link</p>
                       </div>
                     </button>
                     <button
-                      onClick={async () => {
-                        const deviceId = prompt('Enter guest device ID (for mobile key):')
-                        if (!deviceId) return
-                        const res = await fetch('/api/guest/digital-key', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ bookingId: currentBooking.id, deviceId })
-                        })
-                        const data = await res.json()
-                        if (res.ok) alert(`Mobile key issued!\nToken: ${data.keyData.token}`)
-                        else alert('Failed: ' + data.error)
+                      onClick={() => {
+                        setDeviceIdInput('')
+                        setMobileKeyModalOpen(true)
                       }}
-                      className="flex items-center gap-3 p-4 rounded-2xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] text-white/60 hover:text-white transition-all text-left"
+                      className="flex items-center gap-3 p-4 rounded-2xl border border-border dark:border-white/10 bg-muted/40 dark:bg-white/[0.03] hover:bg-muted dark:hover:bg-white/[0.07] text-foreground dark:text-zinc-200 transition-all text-left"
                     >
                       <KeyRound className="w-5 h-5 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-sm">Issue Digital Key</p>
-                        <p className="text-[11px] opacity-50">Send mobile key to phone</p>
+                        <p className="text-[11px] text-muted-foreground">Send mobile key to phone</p>
                       </div>
                     </button>
                   </div>
@@ -705,7 +720,7 @@ export function RoomActionDesk({
 
               {/* Notes */}
               <div>
-                <label className="text-xs text-white/40 font-bold uppercase tracking-widest mb-2 flex items-center gap-2 ml-1">
+                <label className="text-xs text-muted-foreground dark:text-zinc-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-2 ml-1">
                   <ClipboardList className="w-3.5 h-3.5" /> Notes & Special Requests
                 </label>
                 <textarea
@@ -714,9 +729,9 @@ export function RoomActionDesk({
                   onBlur={onUpdateMetadata}
                   placeholder="e.g. Guest is allergic to nuts, prefers extra pillows, celebrating anniversary..."
                   rows={4}
-                  className="w-full bg-white/[0.03] border border-white/10 text-sm text-white p-4 focus:outline-none focus:ring-2 focus:ring-primary/40 rounded-2xl placeholder-white/20 resize-none transition-all leading-relaxed"
+                  className="w-full bg-background dark:bg-white/[0.03] border border-input dark:border-white/10 text-sm text-foreground dark:text-white p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl placeholder:text-muted-foreground dark:placeholder:text-zinc-500 resize-none transition-all leading-relaxed"
                 />
-                <p className="text-xs text-white/20 mt-1 ml-1">Saved automatically when you click away</p>
+                <p className="text-xs text-muted-foreground dark:text-zinc-500 mt-1 ml-1">Saved automatically when you click away</p>
               </div>
             </div>
           )}
@@ -727,18 +742,18 @@ export function RoomActionDesk({
 
               {room.status !== 'AVAILABLE' ? (
                 <div className="rounded-2xl bg-amber-500/10 border border-amber-500/20 p-5 flex gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-amber-400 font-bold text-sm">Room is Not Available</p>
-                    <p className="text-white/50 text-xs mt-1">You can only add a walk-in booking when the room status is <strong>Available</strong>. Change the room status first in the <strong>Room Actions</strong> tab.</p>
+                    <p className="text-amber-700 dark:text-amber-400 font-bold text-sm">Room is Not Available</p>
+                    <p className="text-muted-foreground dark:text-zinc-300 text-xs mt-1">You can only add a walk-in booking when the room status is <strong>Available</strong>. Change the room status first in the <strong>Room Actions</strong> tab.</p>
                   </div>
                 </div>
               ) : (
                 <>
                   <div className="rounded-2xl bg-primary/10 border border-primary/20 p-4 flex gap-3">
                     <Zap className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-white/70">
-                      Use this for <strong className="text-white">walk-in guests</strong> who arrive without a prior reservation. Fill in their details and confirm the booking in one step.
+                    <p className="text-sm text-foreground/80 dark:text-zinc-200">
+                      Use this for <strong className="text-foreground dark:text-white">walk-in guests</strong> who arrive without a prior reservation. Fill in their details and confirm the booking in one step.
                     </p>
                   </div>
 
@@ -751,9 +766,10 @@ export function RoomActionDesk({
                       />
                     ) : (
                       <button
+                        type="button"
                         onClick={() => setShowWebcam(true)}
                         disabled={isScanning}
-                        className="w-full flex justify-center items-center gap-2 p-3 bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl text-sm text-white transition-all mb-4 disabled:opacity-50"
+                        className="w-full flex justify-center items-center gap-2 p-3 bg-muted/40 dark:bg-white/5 border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/10 rounded-xl text-sm text-foreground dark:text-white transition-all mb-4 disabled:opacity-50"
                       >
                         {isScanning ? (
                           <><Loader2 className="w-4 h-4 animate-spin" /> Processing Image...</>
@@ -765,61 +781,61 @@ export function RoomActionDesk({
 
                     {/* Guest Name */}
                     <div>
-                      <label className="text-xs text-white/40 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Guest Name *</label>
+                      <label className="text-xs text-muted-foreground dark:text-zinc-400 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Guest Name *</label>
                       <div className="relative">
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <input
                           type="text"
                           placeholder="Full name of the guest"
                           value={guestName}
                           onChange={(e: any) => setGuestName(e.target.value)}
-                          className="w-full bg-white/5 border border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-white placeholder-white/20 focus:ring-2 focus:ring-primary/40 focus:outline-none transition-all"
+                          className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-foreground dark:text-white placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Phone */}
                     <div>
-                      <label className="text-xs text-white/40 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Phone Number</label>
+                      <label className="text-xs text-muted-foreground dark:text-zinc-400 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Phone Number</label>
                       <div className="relative">
-                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <input
                           type="text"
                           placeholder="Phone or WhatsApp"
                           value={contact}
                           onChange={(e: any) => setContact(e.target.value)}
-                          className="w-full bg-white/5 border border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-white placeholder-white/20 focus:ring-2 focus:ring-primary/40 focus:outline-none transition-all"
+                          className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-foreground dark:text-white placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Email */}
                     <div>
-                      <label className="text-xs text-white/40 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Email <span className="normal-case text-white/20">(optional)</span></label>
+                      <label className="text-xs text-muted-foreground dark:text-zinc-400 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">Email <span className="normal-case opacity-70">(optional)</span></label>
                       <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <input
                           type="email"
                           placeholder="guest@email.com"
                           value={guestEmail}
                           onChange={(e: any) => setGuestEmail(e.target.value)}
-                          className="w-full bg-white/5 border border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-white placeholder-white/20 focus:ring-2 focus:ring-primary/40 focus:outline-none transition-all"
+                          className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-foreground dark:text-white placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Nights */}
                     <div>
-                      <label className="text-xs text-white/40 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">How Many Nights?</label>
+                      <label className="text-xs text-muted-foreground dark:text-zinc-400 font-semibold uppercase tracking-wider ml-1 mb-1.5 block">How Many Nights?</label>
                       <div className="relative">
-                        <CalendarDays className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                        <CalendarDays className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <select
                           value={nights}
                           onChange={(e: any) => setNights(e.target.value)}
-                          className="w-full bg-white/5 border border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-white focus:ring-2 focus:ring-primary/40 focus:outline-none appearance-none transition-all"
+                          className="w-full bg-background dark:bg-white/5 border border-input dark:border-white/10 h-12 pl-11 pr-4 rounded-xl text-sm text-foreground dark:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none appearance-none transition-all"
                         >
                           {[1, 2, 3, 4, 5, 7, 10, 14, 21, 28].map(n => (
-                            <option key={n} value={n} className="bg-slate-900 text-white">
+                            <option key={n} value={n} className="bg-popover text-popover-foreground dark:bg-slate-900 dark:text-white">
                               {n} {n === 1 ? 'Night' : 'Nights'}
                             </option>
                           ))}
@@ -844,6 +860,87 @@ export function RoomActionDesk({
           )}
         </div>
       </div>
+
+      {/* Invoice Receipt Lookup Dialog */}
+      <Dialog open={receiptModalOpen} onOpenChange={setReceiptModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Download PDF Receipt</DialogTitle>
+            <DialogDescription>Enter the Invoice ID to generate and open the guest PDF receipt.</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!invoiceIdInput.trim()) return
+              window.open(`/api/invoices/${encodeURIComponent(invoiceIdInput.trim())}/receipt`, '_blank')
+              setReceiptModalOpen(false)
+            }}
+            className="space-y-4 mt-2"
+          >
+            <input
+              required
+              value={invoiceIdInput}
+              onChange={(e) => setInvoiceIdInput(e.target.value)}
+              placeholder="Invoice ID"
+              className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setReceiptModalOpen(false)}>Cancel</Button>
+              <Button type="submit">Open Receipt</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Issue Mobile Digital Key Dialog */}
+      <Dialog open={mobileKeyModalOpen} onOpenChange={setMobileKeyModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Issue Mobile Digital Key</DialogTitle>
+            <DialogDescription>Provision an encrypted mobile key to the guest&apos;s device.</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!currentBooking || !deviceIdInput.trim()) return
+              setIssuingKey(true)
+              try {
+                const res = await fetch('/api/guest/digital-key', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: currentBooking.id, deviceId: deviceIdInput.trim() }),
+                })
+                const data = await res.json()
+                if (res.ok) {
+                  toast.success(`Mobile key issued (Token: ${data.keyData?.token || 'Ready'})`)
+                  setMobileKeyModalOpen(false)
+                } else {
+                  toast.error(data.error || 'Failed to issue mobile key')
+                }
+              } catch {
+                toast.error('Network error issuing digital key')
+              } finally {
+                setIssuingKey(false)
+              }
+            }}
+            className="space-y-4 mt-2"
+          >
+            <input
+              required
+              value={deviceIdInput}
+              onChange={(e) => setDeviceIdInput(e.target.value)}
+              placeholder="Guest Device ID"
+              className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setMobileKeyModalOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={issuingKey}>
+                {issuingKey ? 'Issuing...' : 'Issue Mobile Key'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

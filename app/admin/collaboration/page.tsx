@@ -171,7 +171,7 @@ export default function StaffCollaborationHub() {
                 </h2>
                 <p className="text-[10px] text-muted-foreground dark:text-slate-500 truncate">{currentChannelInfo?.desc}</p>
               </div>
-              <div className="shrink-0 flex items-center gap-1.5 bg-muted dark:bg-purple-950/50 px-2 py-1 border border-border dark:border-purple-500/10 text-[9px] text-foreground dark:text-purple-300 uppercase font-mono rounded">
+              <div className="shrink-0 flex items-center gap-1.5 bg-muted dark:bg-purple-950/50 px-2 py-1 border border-border dark:border-purple-500/10 text-[11px] text-foreground dark:text-purple-300 uppercase font-mono rounded">
                 <Users className="w-3 h-3 text-purple-600 dark:text-purple-400" /> Channels Sync
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function StaffCollaborationHub() {
                       className={`flex flex-col max-w-[85%] ${isOwn ? 'ml-auto items-end' : 'mr-auto items-start'}`}
                     >
                       {/* Sender details badge */}
-                      <div className="flex items-center gap-2 text-[9px] text-muted-foreground dark:text-slate-500 mb-1 font-mono">
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground dark:text-slate-500 mb-1 font-mono">
                         <span className="font-bold text-foreground dark:text-slate-300">{msg.senderName}</span>
                         <Badge variant="outline" className="text-[7px] py-0 px-1 border-purple-500/20 text-purple-600 dark:text-purple-400">{msg.senderRole}</Badge>
                         <span className="text-muted-foreground/60 dark:text-slate-600 font-sans">{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -211,7 +211,7 @@ export default function StaffCollaborationHub() {
 
                       {/* High-priority SLA timers */}
                       {isHigh && (
-                        <div className="flex items-center gap-1.5 mt-1 text-[8px] uppercase tracking-wider font-extrabold text-amber-600 dark:text-amber-500 font-mono animate-pulse">
+                        <div className="flex items-center gap-1.5 mt-1 text-[11px] uppercase tracking-wider font-extrabold text-amber-600 dark:text-amber-500 font-mono animate-pulse">
                           <Timer className="w-3 h-3 text-amber-600 dark:text-amber-500" /> Response SLA Target: 5:00 Unresolved
                         </div>
                       )}
@@ -243,27 +243,27 @@ export default function StaffCollaborationHub() {
                   <button
                     type="button"
                     onClick={() => setMessagePriority('low')}
-                    className={`px-2 py-0.5 border rounded text-[9px] ${messagePriority === 'low' ? 'bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
+                    className={`px-2 py-0.5 border rounded text-[11px] ${messagePriority === 'low' ? 'bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
                   >
                     Low
                   </button>
                   <button
                     type="button"
                     onClick={() => setMessagePriority('normal')}
-                    className={`px-2 py-0.5 border rounded text-[9px] ${messagePriority === 'normal' ? 'bg-muted border-border text-foreground dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
+                    className={`px-2 py-0.5 border rounded text-[11px] ${messagePriority === 'normal' ? 'bg-muted border-border text-foreground dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
                   >
                     Normal
                   </button>
                   <button
                     type="button"
                     onClick={() => setMessagePriority('high')}
-                    className={`px-2 py-0.5 border rounded text-[9px] ${messagePriority === 'high' ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
+                    className={`px-2 py-0.5 border rounded text-[11px] ${messagePriority === 'high' ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 font-bold' : 'bg-background dark:bg-slate-950 border-input dark:border-slate-800 hover:border-border text-muted-foreground dark:text-slate-400'}`}
                   >
                     High SLA
                   </button>
                 </div>
                 {!isConnected && (
-                  <span className="text-[9px] text-amber-600 dark:text-amber-500 flex items-center gap-1 uppercase font-bold animate-pulse"><AlertTriangle className="w-3.5 h-3.5" /> Queue Buffered</span>
+                  <span className="text-[11px] text-amber-600 dark:text-amber-500 flex items-center gap-1 uppercase font-bold animate-pulse"><AlertTriangle className="w-3.5 h-3.5" /> Queue Buffered</span>
                 )}
               </div>
 
@@ -274,7 +274,7 @@ export default function StaffCollaborationHub() {
                   onChange={handleInputChange}
                   onBlur={() => setLocalTyping(false)}
                   placeholder={`Compose staff dispatch to ${currentChannelInfo?.name}...`}
-                  className="flex-1 bg-background dark:bg-slate-950 border border-input dark:border-purple-900/20 text-xs text-foreground dark:text-slate-200 p-3 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="flex-1 bg-background dark:bg-slate-950 border border-input dark:border-purple-900/20 text-xs text-foreground dark:text-slate-200 p-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary"
                 />
                 <Button 
                   type="submit" 
@@ -298,7 +298,7 @@ export default function StaffCollaborationHub() {
                 <CardTitle className="text-xs uppercase tracking-widest font-extrabold text-foreground dark:text-slate-300">Staff Presence</CardTitle>
                 <CardDescription className="text-[10px] text-muted-foreground dark:text-slate-500">Connected operators on active shifts.</CardDescription>
               </div>
-              <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[9px]">{onlineStaff.length} Connected</Badge>
+              <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px]">{onlineStaff.length} Connected</Badge>
             </CardHeader>
             <CardContent className="p-3 flex-1 overflow-y-auto space-y-3">
               {onlineStaff.length === 0 ? (
@@ -318,7 +318,7 @@ export default function StaffCollaborationHub() {
 
                       <div className="min-w-0 leading-tight">
                         <strong className="text-foreground dark:text-slate-200 text-xs truncate block">{staff.name}</strong>
-                        <span className="text-[9px] text-muted-foreground dark:text-slate-500 truncate block font-mono">{staff.email}</span>
+                        <span className="text-[11px] text-muted-foreground dark:text-slate-500 truncate block font-mono">{staff.email}</span>
                       </div>
 
                     </div>

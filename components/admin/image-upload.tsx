@@ -126,7 +126,7 @@ export function ImageUpload({
               }
             }}
             className={cn(
-              "relative aspect-square flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-800/80 hover:border-primary-400 group focus:outline-none focus:ring-2 focus:ring-primary-500",
+              "relative aspect-square flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-800/80 hover:border-primary-400 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-2 focus:ring-primary-500",
               disabled || isUploading ? "opacity-50 cursor-not-allowed" : ""
             )}
           >

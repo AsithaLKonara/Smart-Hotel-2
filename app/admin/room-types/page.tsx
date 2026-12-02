@@ -208,7 +208,7 @@ export default function AdminRoomTypesPage() {
               placeholder="Search room types..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-sm"
+              className="w-full pl-9 pr-4 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 transition-all text-sm"
             />
           </div>
         </div>
@@ -286,7 +286,7 @@ export default function AdminRoomTypesPage() {
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 text-sm"
               required
               placeholder="e.g. Deluxe Suite"
             />
@@ -301,7 +301,7 @@ export default function AdminRoomTypesPage() {
                 min="0"
                 value={formData.baseRate}
                 onChange={(e) => setFormData({ ...formData, baseRate: e.target.value })}
-                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 text-sm"
                 required
               />
             </div>
@@ -312,7 +312,7 @@ export default function AdminRoomTypesPage() {
                 min="1"
                 value={formData.capacity}
                 onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 text-sm"
                 required
               />
             </div>
@@ -323,7 +323,7 @@ export default function AdminRoomTypesPage() {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm h-20 resize-none"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 text-sm h-20 resize-none"
               placeholder="Room type description..."
             />
           </div>
@@ -334,7 +334,7 @@ export default function AdminRoomTypesPage() {
               type="text"
               value={formData.amenities}
               onChange={(e) => setFormData({ ...formData, amenities: e.target.value })}
-              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 text-sm"
               placeholder="WiFi, TV, Minibar..."
             />
           </div>

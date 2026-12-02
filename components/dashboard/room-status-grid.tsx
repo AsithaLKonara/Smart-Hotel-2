@@ -82,7 +82,7 @@ export function RoomStatusGrid({
                 placeholder="Search Room, Type or Guest..." 
                 value={searchQuery}
                 onChange={e => onSearchChange(e.target.value)}
-                className="bg-card dark:bg-white/5 border border-border dark:border-white/10 text-xs text-foreground dark:text-white rounded-2xl pl-12 pr-4 py-4 w-full focus:outline-none focus:ring-1 focus:ring-primary/50 placeholder-muted-foreground dark:placeholder-white/20 transition-all shadow-sm"
+                className="bg-card dark:bg-white/5 border border-border dark:border-white/10 text-xs text-foreground dark:text-white rounded-2xl pl-12 pr-4 py-4 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 placeholder-muted-foreground dark:placeholder-white/20 transition-all shadow-sm"
               />
             </div>
             
@@ -94,7 +94,7 @@ export function RoomStatusGrid({
                     key={st}
                     onClick={() => onStatusFilterChange(st)}
                     className={cn(
-                      "text-[9px] uppercase tracking-[0.1em] font-black px-3 py-2.5 rounded-xl transition-all whitespace-nowrap",
+                      "text-[11px] uppercase tracking-[0.1em] font-black px-3 py-2.5 rounded-xl transition-all whitespace-nowrap",
                       statusFilter === st ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted dark:text-white/30 dark:hover:text-white/60 dark:hover:bg-white/5'
                     )}
                   >
@@ -125,24 +125,33 @@ export function RoomStatusGrid({
                   return (
                     <motion.div
                       key={room.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Select room ${room.number} (${config.label})`}
                       layout
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.2, delay: idx * 0.01 }}
                       onClick={() => onSelectRoom(room)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onSelectRoom(room)
+                        }
+                      }}
                       className={cn(
-                        "group relative p-5 border cursor-pointer transition-all duration-300 flex flex-col justify-between h-[150px] rounded-[32px] shadow-sm",
+                        "group relative p-5 border cursor-pointer transition-all duration-300 flex flex-col justify-between h-[150px] rounded-[32px] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         config.color,
                         isSelected ? 'ring-2 ring-primary border-transparent' : 'hover:border-border/80 dark:hover:border-white/20 hover:bg-muted/50 dark:hover:bg-white/[0.08]'
                       )}
                     >
                       {/* Interaction Overlay (Quick Actions) */}
                       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300 flex items-center justify-center gap-2 bg-black/40 backdrop-blur-[2px] rounded-[32px] z-20">
-                        <button className="p-2.5 rounded-full bg-white/10 hover:bg-primary transition-colors pointer-events-auto shadow-lg group/btn" title="Inspect Room">
+                        <button type="button" aria-label={`Inspect room ${room.number}`} className="p-2.5 rounded-full bg-white/10 hover:bg-primary transition-colors pointer-events-auto shadow-lg group/btn" title="Inspect Room">
                           <CheckCircle2 className="w-4 h-4 text-white group-hover/btn:text-black transition-colors" />
                         </button>
-                        <button className="p-2.5 rounded-full bg-white/10 hover:bg-amber-500 transition-colors pointer-events-auto shadow-lg" title="Assign Cleaning">
+                        <button type="button" aria-label={`Assign cleaning for room ${room.number}`} className="p-2.5 rounded-full bg-white/10 hover:bg-amber-500 transition-colors pointer-events-auto shadow-lg" title="Assign Cleaning">
                           <Clock className="w-4 h-4 text-white" />
                         </button>
                       </div>
@@ -153,7 +162,7 @@ export function RoomStatusGrid({
                             <h3 className="text-2xl font-serif font-bold text-foreground dark:text-white tracking-tight leading-none">
                               {room.number}
                             </h3>
-                            <p className="text-muted-foreground dark:text-white/40 text-[9px] uppercase tracking-widest font-black mt-2">{room.type}</p>
+                            <p className="text-muted-foreground dark:text-white/40 text-[11px] uppercase tracking-widest font-black mt-2">{room.type}</p>
                           </div>
                           {room.vip && (
                             <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
@@ -172,7 +181,7 @@ export function RoomStatusGrid({
                         <div className="flex items-center justify-between">
                           <div className={cn("flex items-center gap-1.5 px-2 py-1 rounded-lg", config.badge)}>
                             <StatusIcon className="w-3 h-3" />
-                            <span className="text-[9px] font-black uppercase tracking-wider">{config.label}</span>
+                            <span className="text-[11px] font-black uppercase tracking-wider">{config.label}</span>
                           </div>
                           <ChevronRight className="w-3 h-3 text-muted-foreground/40 dark:text-white/20 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                         </div>

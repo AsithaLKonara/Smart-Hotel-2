@@ -19,8 +19,15 @@ function ModalShell({ open, onClose, title, children }: { open: boolean; onClose
         <Dialog.Overlay className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50" />
         <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card dark:bg-[#0a0a0f] border border-border dark:border-white/10 rounded-2xl shadow-2xl p-6 z-50 max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-foreground dark:text-white">{title}</h2>
-            <button onClick={onClose} className="text-muted-foreground dark:text-white/40 hover:text-foreground dark:hover:text-white transition-colors"><X className="w-5 h-5" /></button>
+            <Dialog.Title className="text-xl font-bold text-foreground dark:text-white">{title}</Dialog.Title>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title} dialog`}
+              className="text-muted-foreground dark:text-white/40 hover:text-foreground dark:hover:text-white transition-colors rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
           {children}
         </Dialog.Content>

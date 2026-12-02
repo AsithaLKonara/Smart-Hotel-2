@@ -60,7 +60,7 @@ export function GuestSpending() {
               </div>
               <div>
                 <span className="text-sm font-medium text-foreground/80 dark:text-white/60">{tx.description}</span>
-                <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">{tx.category}</p>
+                <p className="text-[11px] text-muted-foreground uppercase font-black tracking-widest">{tx.category}</p>
               </div>
             </div>
             <span className="text-sm font-bold text-foreground dark:text-white">${tx.amount.toFixed(2)}</span>
@@ -70,7 +70,7 @@ export function GuestSpending() {
 
       <div className="pt-4 grid grid-cols-2 gap-4">
         <div className="p-6 bg-muted/30 dark:bg-white/[0.02] border border-border dark:border-white/5 rounded-3xl">
-          <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-1">Pending</p>
+          <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Pending</p>
           <p className="text-xl font-bold text-foreground dark:text-white">${summary.pendingPayments.toFixed(2)}</p>
         </div>
         <button className="flex items-center justify-center gap-2 p-6 bg-primary/10 hover:bg-primary/20 border border-primary/20 rounded-3xl text-[10px] font-black uppercase tracking-widest text-primary transition-all">

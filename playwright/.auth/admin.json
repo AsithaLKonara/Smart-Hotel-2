@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "__Host-next-auth.csrf-token",
-      "value": "c03e13d7501fd6969a64c4e69773f3afa504103fd76134283596f297ce68dffe%7C20bbc5a6d5b4c570d5108a3a0cf304c48ab2b46c36fe4b866c177bf28c5dd8f7",
+      "value": "7332db8fe62bd491480102c5f62b55da3bb350c0e796b739a09e4cb5701079d3%7Cfa448ed915d751774593a06ef7a656af6a8113217ffaf3ede7c90679488124c6",
       "domain": "localhost",
       "path": "/",
       "expires": -1,
@@ -22,10 +22,10 @@
     },
     {
       "name": "__Secure-next-auth.session-token",
-      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..yOrnszs3AmMk-WPK.U4z1m-VCyIbVbe1WYkBFIn7CptjmpURzdCufh3M8XND-XMappZqq_MockkMoLfdUmk0FrJ0wKqHyiYa1DPucH8zOZCOkqvAeJ9B-JRQxL9fxAbROhT77rVQz1EFZ7GUcHe0n5Gt0PFv6QixoNFc_ZYeAhh9nL96XEgeyoObX-6FHuvKGzLUFVQGDNkQCfL0-GacvyhsadwlOrflbbnepZBXEBE1rSrc7-HexHaGWwI7d9Hwh7P2u9YWc5bsme-AV61kYs-HbkWIGpaUL4cnTioJWuLJ4xEMFUrTZrIQ3Z8a1Zyvo-DljrnFUmJ3OxFKh2_uFbfgqct8fi7CslkwuiXFFnSp-iY1oWoaveFC9U9saJ7wcSw4iM_dTHaYUVAmoE9iZAZSKhfBS5rfdDU2AAsivbNP79oORpuml5ukvoyPuP26aY45mNeWlWMDv2gd_mTxikDA_NGFwDMehcWGmmhlqEzRIxxoHoI5i.ZAXnRE17pypheI7rXvf6tw",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..SM6A9vZzzV_d_6WK.WeGU1gAezw1oA8TzVn4BdF3NsJ7lSC4I5B8PP4ynVKX-EmVPk3EzNRgWudDMeiwVqItTJNVu8F6KnVv4phL0YS0zdJtdswgyYD39d41h_GC3yMATQkx5JVT0_AByqk9A1PvSYmLhZ44-AbNHpbfZ0TX1jP8lF1P9GObn537_gfSVAmKcD5DBDVuu7F7kH-0DrdxgFF3I5WhqP3OFQoaaPJir7DV_2ep7pg8kmspSCTKSkSLnIV0zGIlobmNv92VLyCYwA5dJ7ZdJ01Zq2_UBX05RFp4Liz8omifTpBRpcF4RdDohSE1G6QBYVbPirxzKd7zPli_cmOB-6eZipi1sOkqTQsGvzO1Kd_ESHK9KBKhOkXxoTJVvpMYKiFcqkZ1G-t6GNzvteI887gUygKG9soLp0rGTC-lNXHuu6f2RZDdpNKiiiZbIds1t0RLfZPDfZK9bdMNkZCqK4aC5Wh2aMrAtqxPT-7ewCfX9.QQofL3zY4mzN2UYVeSkC0g",
       "domain": "localhost",
       "path": "/",
-      "expires": 1796848648.685708,
+      "expires": 1796854894.718744,
       "httpOnly": true,
       "secure": true,
       "sameSite": "Lax"
@@ -37,11 +37,11 @@
       "localStorage": [
         {
           "name": "nextauth.message",
-          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1796243848}"
+          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1796250094}"
         },
         {
           "name": "smarthotel_chat_session",
-          "value": "2bcf278e-1d53-4896-8ae4-f196425a1f62"
+          "value": "7cdedf54-ae60-4ab3-81b3-9acbc52c87c2"
         }
       ]
     }

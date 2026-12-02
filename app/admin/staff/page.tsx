@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import { useProperty } from '@/contexts/property-context'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
+import { useTablePagination, TablePagination } from '@/components/ui/data-table-controls'
 import toast from 'react-hot-toast'
 
 const ROLE_PRESETS = [
@@ -177,6 +178,8 @@ export default function StaffDirectoryPage() {
     })
   }, [staff, searchQuery, roleFilter])
 
+  const staffPagination = useTablePagination(filteredStaff, 15)
+
   const roleHasPerm = (role: any, action: string) => {
     if (role.name === 'GENERAL_MANAGER' || role.name === 'SUPER_ADMIN') return true
     return role.permissions?.some((rp: any) => rp.permission?.action === action)
@@ -215,10 +218,10 @@ export default function StaffDirectoryPage() {
     >
       <div className="space-y-6">
         {/* View Switcher Tabs */}
-        <div className="flex items-center gap-2 border-b border-border dark:border-[#1E2227] pb-4">
+        <div className="flex items-center gap-2 border-b border-border dark:border-[#1E2227] pb-4 overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab('DIRECTORY')}
-            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 ${
+            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'DIRECTORY'
                 ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                 : 'bg-muted dark:bg-[#181A1D] hover:bg-muted/80 dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-foreground dark:text-zinc-300'
@@ -228,7 +231,7 @@ export default function StaffDirectoryPage() {
           </button>
           <button
             onClick={() => setActiveTab('PERMISSIONS')}
-            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 ${
+            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'PERMISSIONS'
                 ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                 : 'bg-muted dark:bg-[#181A1D] hover:bg-muted/80 dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-foreground dark:text-zinc-300'
@@ -238,7 +241,7 @@ export default function StaffDirectoryPage() {
           </button>
           <button
             onClick={() => setActiveTab('COMPLIANCE')}
-            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 ${
+            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'COMPLIANCE'
                 ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                 : 'bg-muted dark:bg-[#181A1D] hover:bg-muted/80 dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-foreground dark:text-zinc-300'
@@ -285,7 +288,7 @@ export default function StaffDirectoryPage() {
                   placeholder="Search by name, email, or role..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3.5 py-2 outline-none focus:border-zinc-400 font-mono transition-all"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg pl-9 pr-3.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono transition-all"
                 />
               </div>
 
@@ -327,9 +330,9 @@ export default function StaffDirectoryPage() {
 
             {/* Staff Table */}
             <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-muted/40 dark:bg-[#141619] text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider border-b border-border dark:border-[#1E2227]">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm text-muted-foreground dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider border-b border-border dark:border-[#1E2227]">
                     <tr>
                       <th className="p-3.5">Team Member</th>
                       <th className="p-3.5">Assigned Role</th>
@@ -339,7 +342,7 @@ export default function StaffDirectoryPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border dark:divide-[#1E2227]">
-                    {filteredStaff.map((user: any) => (
+                    {staffPagination.paginatedItems.map((user: any) => (
                       <tr key={user.id} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
                         <td className="p-3.5">
                           <div className="flex items-center gap-3">
@@ -386,6 +389,13 @@ export default function StaffDirectoryPage() {
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                totalItems={filteredStaff.length}
+                page={staffPagination.page}
+                pageSize={staffPagination.pageSize}
+                onPageChange={staffPagination.setPage}
+                onPageSizeChange={staffPagination.setPageSize}
+              />
             </div>
           </div>
         )}
@@ -586,7 +596,7 @@ export default function StaffDirectoryPage() {
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
               />
             </div>
 
@@ -600,7 +610,7 @@ export default function StaffDirectoryPage() {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
               />
             </div>
 
@@ -613,7 +623,7 @@ export default function StaffDirectoryPage() {
                 placeholder="+94 77 123 4567"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
               />
             </div>
 
@@ -624,7 +634,7 @@ export default function StaffDirectoryPage() {
               <select
                 value={formData.roleId}
                 onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3.5 py-2.5 text-foreground dark:text-zinc-100 text-xs outline-none focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3.5 py-2.5 text-foreground dark:text-zinc-100 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
               >
                 <option value="" className="bg-card dark:bg-[#121417]">Select a Role</option>
                 {roles.map((r: any) => (
@@ -644,7 +654,7 @@ export default function StaffDirectoryPage() {
                 placeholder="Default: Staff123!"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 outline-none focus:border-zinc-400 font-mono"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 rounded-lg px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-zinc-400 font-mono"
               />
               <p className="text-[10px] text-muted-foreground dark:text-zinc-500 font-mono">Leave blank to use default temporary password (Staff123!).</p>
             </div>

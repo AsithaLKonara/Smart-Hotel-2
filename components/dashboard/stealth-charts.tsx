@@ -27,17 +27,28 @@ export function SalesPerformanceAreaChart({
 }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
 
+  if (!data || data.length === 0) {
+    return (
+      <div className="h-[200px] flex items-center justify-center rounded-xl border border-dashed border-border dark:border-[#1F2329] text-xs font-mono text-muted-foreground">
+        No time-series data recorded for this period
+      </div>
+    )
+  }
+
   const width = 500
-  const paddingX = 30
-  const paddingY = 25
-  const chartWidth = width - paddingX * 2
+  const paddingX = 48
+  const paddingY = 20
+  const chartWidth = width - paddingX - 18
   const chartHeight = height - paddingY * 2
 
   const maxValue = Math.max(...data.map(d => d.value), 1)
 
   const points = data.map((d, i) => {
-    const x = paddingX + (i / (data.length - 1)) * chartWidth
-    const y = paddingY + chartHeight - (d.value / maxValue) * chartHeight
+    const x =
+      data.length === 1
+        ? paddingX + chartWidth / 2
+        : paddingX + (i / (data.length - 1)) * chartWidth
+    const y = paddingY + chartHeight - (Math.max(0, d.value) / maxValue) * chartHeight
     return { x, y, ...d }
   })
 
@@ -46,13 +57,24 @@ export function SalesPerformanceAreaChart({
     return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`
   }, '')
 
-  const areaPath = `${linePath} L ${points[points.length - 1].x} ${paddingY + chartHeight} L ${points[0].x} ${paddingY + chartHeight} Z`
+  const areaPath =
+    points.length > 1
+      ? `${linePath} L ${points[points.length - 1].x} ${paddingY + chartHeight} L ${points[0].x} ${paddingY + chartHeight} Z`
+      : ''
+
+  const formatAxisTick = (val: number) => {
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`
+    if (val >= 1_000) return `${Math.round(val / 1_000)}k`
+    return String(Math.round(val))
+  }
 
   return (
-    <div className="relative w-full overflow-hidden select-none">
+    <div className="relative w-full select-none">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto overflow-visible"
+        role="img"
+        aria-label="Sales performance trend chart"
       >
         <defs>
           <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -61,35 +83,47 @@ export function SalesPerformanceAreaChart({
           </linearGradient>
         </defs>
 
-        {/* Gridlines */}
-        {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+        {/* Horizontal Gridlines & Zero-Based Y-Axis Ticks */}
+        {[0, 0.5, 1].map((ratio) => {
           const y = paddingY + chartHeight * ratio
+          const tickVal = maxValue * (1 - ratio)
           return (
-            <line
-              key={ratio}
-              x1={paddingX}
-              y1={y}
-              x2={width - paddingX}
-              y2={y}
-              className="stroke-zinc-200 dark:stroke-[#1F2329]"
-              strokeDasharray="3 3"
-              strokeWidth="1"
-            />
+            <g key={ratio}>
+              <line
+                x1={paddingX}
+                y1={y}
+                x2={width - 18}
+                y2={y}
+                className="stroke-zinc-200 dark:stroke-[#1F2329]"
+                strokeDasharray={ratio === 1 ? undefined : '3 3'}
+                strokeWidth="1"
+              />
+              <text
+                x={paddingX - 8}
+                y={y + 3}
+                textAnchor="end"
+                className="fill-muted-foreground dark:fill-zinc-500 text-[10px] font-mono"
+              >
+                {formatAxisTick(tickVal)}
+              </text>
+            </g>
           )
         })}
 
         {/* Filled Area */}
-        <path d={areaPath} fill="url(#areaGrad)" />
+        {areaPath && <path d={areaPath} fill="url(#areaGrad)" />}
 
         {/* Trend Line */}
-        <path
-          d={linePath}
-          fill="none"
-          stroke="#3B82F6"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {points.length > 1 && (
+          <path
+            d={linePath}
+            fill="none"
+            stroke="#3B82F6"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {/* Data Points */}
         {points.map((pt, i) => {
@@ -105,7 +139,6 @@ export function SalesPerformanceAreaChart({
                 strokeWidth={isHovered ? 2 : 1}
                 className="transition-all duration-150"
               />
-              {/* Invisible wider target for easier hovering */}
               <circle
                 cx={pt.x}
                 cy={pt.y}
@@ -119,28 +152,79 @@ export function SalesPerformanceAreaChart({
         })}
       </svg>
 
-      {/* Floating Tooltip */}
+      {/* Clamped Floating Tooltip */}
       {hoverIndex !== null && points[hoverIndex] && (
         <div
-          className="absolute pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-75"
+          className="absolute pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-75 z-10"
           style={{
-            left: `${(points[hoverIndex].x / width) * 100}%`,
-            top: `${(points[hoverIndex].y / height) * 100 - 8}%`,
+            left: `${Math.min(86, Math.max(14, (points[hoverIndex].x / width) * 100))}%`,
+            top: `${Math.max(18, (points[hoverIndex].y / height) * 100 - 6)}%`,
           }}
         >
-          <div className="bg-card dark:bg-[#181A1D] border border-border dark:border-[#2B3037] shadow-xl rounded-lg p-2 font-mono text-center">
-            <p className="text-[10px] text-muted-foreground dark:text-zinc-400">{points[hoverIndex].label}</p>
+          <div className="bg-card dark:bg-[#181A1D] border border-border dark:border-[#2B3037] shadow-xl rounded-lg p-2 font-mono text-center whitespace-nowrap">
+            <p className="text-[11px] text-muted-foreground dark:text-zinc-400">{points[hoverIndex].label}</p>
             <p className="text-xs font-bold text-foreground dark:text-white tracking-tight">{points[hoverIndex].formatted}</p>
           </div>
         </div>
       )}
 
       {/* X-Axis Labels */}
-      <div className="flex justify-between px-4 mt-2">
+      <div className="flex justify-between pl-10 pr-2 mt-2">
         {data.map((d, i) => (
-          <span key={i} className="text-[10px] font-mono text-muted-foreground dark:text-zinc-500">
+          <span key={i} className="text-[11px] font-mono text-muted-foreground dark:text-zinc-500 truncate">
             {d.label}
           </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function StealthBarChart({
+  data = [],
+  height = 200,
+}: {
+  data?: Array<{ label: string; value: number; formatted?: string; color?: string }>
+  height?: number
+}) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="h-[200px] flex items-center justify-center rounded-xl border border-dashed border-border dark:border-[#1F2329] text-xs font-mono text-muted-foreground">
+        No categorical metrics recorded
+      </div>
+    )
+  }
+
+  const maxValue = Math.max(...data.map(d => Math.max(0, d.value)), 1)
+
+  return (
+    <div className="w-full flex flex-col justify-end" style={{ height }}>
+      <div className="flex items-end gap-2 sm:gap-3 flex-1 pt-4 border-b border-border dark:border-[#1F2329]">
+        {data.map((item, idx) => {
+          const pct = Math.max(0, Math.min(100, (Math.max(0, item.value) / maxValue) * 100))
+          return (
+            <div key={idx} className="flex-1 flex flex-col items-center justify-end h-full min-w-0 group">
+              <span className="text-[11px] font-mono text-muted-foreground dark:text-zinc-400 mb-1 truncate max-w-full">
+                {item.formatted ?? item.value}
+              </span>
+              <div className="w-full flex-1 flex items-end justify-center">
+                <div
+                  className="w-full max-w-[36px] rounded-t-md bg-blue-500 dark:bg-blue-500/80 transition-all duration-300 group-hover:bg-blue-600"
+                  style={{
+                    height: `${Math.max(item.value > 0 ? 4 : 0, pct)}%`,
+                    backgroundColor: item.color && item.color.startsWith('#') ? item.color : undefined,
+                  }}
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="flex gap-2 sm:gap-3 pt-2">
+        {data.map((item, idx) => (
+          <div key={idx} className="flex-1 text-center text-[11px] font-mono text-muted-foreground dark:text-zinc-500 truncate">
+            {item.label}
+          </div>
         ))}
       </div>
     </div>

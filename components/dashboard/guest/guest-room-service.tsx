@@ -64,7 +64,7 @@ export function GuestRoomService() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-foreground dark:text-white">${order.totalAmount.toFixed(2)}</p>
-                  <p className="text-[9px] text-muted-foreground/60 font-black uppercase tracking-tighter">
+                  <p className="text-[11px] text-muted-foreground/60 font-black uppercase tracking-tighter">
                     {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>

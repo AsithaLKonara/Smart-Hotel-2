@@ -64,7 +64,7 @@ export function GuestReviews() {
           value={comment}
           onChange={e => setComment(e.target.value)}
           placeholder="Share your experience..."
-          className="bg-muted/30 dark:bg-white/[0.03] border border-input dark:border-white/10 rounded-[24px] p-6 text-sm text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 min-h-[120px]"
+          className="bg-muted/30 dark:bg-white/[0.03] border border-input dark:border-white/10 rounded-[24px] p-6 text-sm text-foreground dark:text-white placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary/50 min-h-[120px]"
         />
         <Button 
           onClick={handleSubmit}

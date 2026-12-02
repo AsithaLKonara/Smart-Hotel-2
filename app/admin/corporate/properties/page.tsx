@@ -136,31 +136,31 @@ export default function PropertiesPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Property Name</label>
-                  <input required value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Property Code (e.g. SH-NYC)</label>
-                  <input required value={formData.code} onChange={e=>setFormData({...formData, code: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.code} onChange={e=>setFormData({...formData, code: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Address</label>
-                  <input required value={formData.address} onChange={e=>setFormData({...formData, address: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.address} onChange={e=>setFormData({...formData, address: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">City</label>
-                  <input required value={formData.city} onChange={e=>setFormData({...formData, city: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.city} onChange={e=>setFormData({...formData, city: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Country</label>
-                  <input required value={formData.country} onChange={e=>setFormData({...formData, country: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.country} onChange={e=>setFormData({...formData, country: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Total Rooms</label>
-                  <input type="number" required value={formData.totalRooms} onChange={e=>setFormData({...formData, totalRooms: parseInt(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="number" required value={formData.totalRooms} onChange={e=>setFormData({...formData, totalRooms: parseInt(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Status</label>
-                  <select required value={formData.status} onChange={e=>setFormData({...formData, status: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+                  <select required value={formData.status} onChange={e=>setFormData({...formData, status: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary">
                     <option value="ACTIVE">Active / Open</option>
                     <option value="PRE_OPENING">Pre-Opening</option>
                     <option value="INACTIVE">Inactive / Closed</option>

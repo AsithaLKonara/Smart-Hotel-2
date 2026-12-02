@@ -1,110 +1,99 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+'use client'
 
-interface DialogProps {
+import * as React from 'react'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { cn } from '@/lib/utils'
+
+const Dialog = ({
+  open,
+  onOpenChange,
+  children,
+}: {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   children: React.ReactNode
-}
-
-interface DialogContentProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-interface DialogTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {}
-
-interface DialogDescriptionProps extends React.HTMLAttributes<HTMLParagraphElement> {}
-
-interface DialogTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
-
-const Dialog = ({ open, onOpenChange, children }: DialogProps) => {
-  if (!open) return null
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:static print:block print:inset-auto print:z-auto print:bg-white print:items-start print:h-auto print:min-h-0 print:overflow-visible animate-fade-in">
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm print:hidden" onClick={() => onOpenChange?.(false)} />
-      <div className="relative z-50 w-full max-w-lg print:static print:block print:w-full print:max-w-none print:p-0 print:m-0 print:h-auto print:min-h-0 print:overflow-visible">
-        {children}
-      </div>
-    </div>
-  )
-}
-
-const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
-  ({ className, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        "relative rounded-2xl bg-card text-card-foreground border border-border dark:bg-[#121417] dark:border-[#2B3037] dark:text-zinc-100 p-6 shadow-2xl print:static print:block print:shadow-none print:w-full print:max-w-none print:h-auto print:min-h-0 print:overflow-visible print:p-0 print:m-0 print:rounded-none",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+}) => (
+  <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    {children}
+  </DialogPrimitive.Root>
 )
-DialogContent.displayName = "DialogContent"
 
-const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)}
-      {...props}
-    />
-  )
-)
-DialogHeader.displayName = "DialogHeader"
+const DialogTrigger = DialogPrimitive.Trigger
+const DialogClose = DialogPrimitive.Close
 
-const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
-  ({ className, ...props }, ref) => (
-    <h2
-      ref={ref}
-      className={cn("text-lg font-semibold leading-none tracking-tight text-foreground dark:text-white", className)}
-      {...props}
-    />
-  )
-)
-DialogTitle.displayName = "DialogTitle"
+const DialogPortal = DialogPrimitive.Portal
 
-const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
-  ({ className, ...props }, ref) => (
-    <p
-      ref={ref}
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
-)
-DialogDescription.displayName = "DialogDescription"
-
-const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>(
-  ({ className, children, ...props }, ref) => (
-    <button
-      ref={ref}
-      className={cn(
-        "inline-flex items-center justify-center rounded-xl text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  )
-)
-DialogTrigger.displayName = "DialogTrigger"
-
-const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
+const DialogOverlay = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Overlay>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Overlay
+    ref={ref}
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+      'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm data-[state=open]:animate-fade-in print:hidden',
       className
     )}
     {...props}
   />
+))
+DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
+
+const DialogContent = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+>(({ className, children, ...props }, ref) => (
+  <DialogPortal>
+    <DialogOverlay />
+    <DialogPrimitive.Content
+      ref={ref}
+      className={cn(
+        'fixed left-[50%] top-[50%] z-50 w-[calc(100vw-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] rounded-2xl bg-card text-card-foreground border border-border dark:bg-[#121417] dark:border-[#2B3037] dark:text-zinc-100 p-6 shadow-2xl max-h-[90vh] overflow-y-auto focus:outline-none print:static print:translate-x-0 print:translate-y-0 print:shadow-none print:w-full print:max-w-none print:max-h-none print:p-0 print:m-0 print:rounded-none',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </DialogPrimitive.Content>
+  </DialogPortal>
+))
+DialogContent.displayName = DialogPrimitive.Content.displayName
+
+const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)} {...props} />
 )
-DialogFooter.displayName = "DialogFooter"
+DialogHeader.displayName = 'DialogHeader'
+
+const DialogTitle = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Title>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Title
+    ref={ref}
+    className={cn('text-lg font-semibold leading-none tracking-tight text-foreground dark:text-white', className)}
+    {...props}
+  />
+))
+DialogTitle.displayName = DialogPrimitive.Title.displayName
+
+const DialogDescription = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Description>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Description
+    ref={ref}
+    className={cn('text-sm text-muted-foreground', className)}
+    {...props}
+  />
+))
+DialogDescription.displayName = DialogPrimitive.Description.displayName
+
+const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2', className)}
+    {...props}
+  />
+)
+DialogFooter.displayName = 'DialogFooter'
 
 export {
   Dialog,
@@ -114,4 +103,5 @@ export {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
+  DialogClose,
 }

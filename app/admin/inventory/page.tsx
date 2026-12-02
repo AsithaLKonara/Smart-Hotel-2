@@ -33,6 +33,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
+import { useTablePagination, TablePagination } from '@/components/ui/data-table-controls'
 import * as Dialog from '@radix-ui/react-dialog'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
@@ -65,8 +66,13 @@ function ModalShell({ open, onClose, title, children }: { open: boolean; onClose
         <Dialog.Overlay className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 animate-fade-in" />
         <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl bg-card dark:bg-[#121417] border border-border dark:border-[#2B3037] rounded-2xl shadow-2xl p-6 z-50 max-h-[90vh] overflow-y-auto text-card-foreground dark:text-white">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-foreground dark:text-white">{title}</h2>
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground dark:text-zinc-500 dark:hover:text-white transition-colors">
+            <Dialog.Title className="text-lg font-bold text-foreground dark:text-white">{title}</Dialog.Title>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title} dialog`}
+              className="text-muted-foreground hover:text-foreground dark:text-zinc-500 dark:hover:text-white transition-colors rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -443,6 +449,10 @@ function UnifiedInventoryContent() {
 
   const categories = useMemo(() => Array.from(new Set(items.map(i => i.category))), [items])
 
+  const itemsPagination = useTablePagination(filteredItems, 15)
+  const ordersPagination = useTablePagination(orders, 15)
+  const transfersPagination = useTablePagination(transfers, 15)
+
   const stats = useMemo(() => ({
     total: items.length,
     inStock: items.filter(i => i.status === 'IN_STOCK').length,
@@ -549,7 +559,7 @@ function UnifiedInventoryContent() {
                 })
                 setShowItemModal(true)
               }}
-              className="bg-white hover:bg-zinc-200 text-black font-semibold text-xs gap-1.5 px-3.5 py-2 rounded-lg transition-all shadow-sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs gap-1.5 px-3.5 py-2 rounded-lg transition-all shadow-sm"
             >
               <Plus className="w-4 h-4" /> Add Item
             </Button>
@@ -568,10 +578,10 @@ function UnifiedInventoryContent() {
 
         {/* View Switcher Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border dark:border-[#1C2025] pb-4">
-          <div className="flex items-center gap-1.5 p-1 bg-muted/50 dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl">
+          <div className="flex items-center gap-1.5 p-1 bg-muted/50 dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-x-auto max-w-full">
             <button
               onClick={() => setActiveTab('STOCK')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === 'STOCK'
                   ? 'bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-[#131518]'
@@ -582,7 +592,7 @@ function UnifiedInventoryContent() {
             </button>
             <button
               onClick={() => setActiveTab('ORDERS')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === 'ORDERS'
                   ? 'bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-[#131518]'
@@ -591,14 +601,14 @@ function UnifiedInventoryContent() {
               <ShoppingCart className="w-4 h-4" />
               Purchase Orders & Deliveries ({orders.length})
               {stats.pendingPos > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/10 border border-amber-500/20 text-amber-500 dark:text-amber-400 font-mono font-bold">
+                <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-amber-500/10 border border-amber-500/20 text-amber-500 dark:text-amber-400 font-mono font-bold">
                   {stats.pendingPos}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('TRANSFERS')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === 'TRANSFERS'
                   ? 'bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-[#131518]'
@@ -665,7 +675,7 @@ function UnifiedInventoryContent() {
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-1.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-1.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 >
                   <option value="all">All Categories</option>
                   {categories.map(c => (
@@ -676,7 +686,7 @@ function UnifiedInventoryContent() {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-1.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                  className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-1.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                 >
                   <option value="all">All Status</option>
                   <option value="IN_STOCK">In Stock</option>
@@ -692,8 +702,9 @@ function UnifiedInventoryContent() {
               <div className="py-20 flex justify-center"><PremiumSpinner /></div>
             ) : (
               <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
+                <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-left text-sm text-foreground dark:text-zinc-100">
-                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-500 font-semibold uppercase tracking-wider text-[10px]">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-500 font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="p-4">Item Name</th>
                       <th className="p-4">Category</th>
@@ -704,7 +715,7 @@ function UnifiedInventoryContent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border dark:divide-[#1A1D21]">
-                    {filteredItems.map(item => {
+                    {itemsPagination.paginatedItems.map(item => {
                       const isLowOrOut = item.status === 'LOW_STOCK' || item.status === 'OUT_OF_STOCK'
                       return (
                         <tr key={item.id} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
@@ -750,49 +761,52 @@ function UnifiedInventoryContent() {
                                   <ShoppingCart className="w-3 h-3" /> Reorder PO
                                 </button>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setAdjustModal(item)
-                                  setAdjustForm({
-                                    newQuantity: item.quantity.toString(),
-                                    location: item.stocks && item.stocks.length > 0 ? item.stocks[0].location : 'Main Storage',
-                                    reason: 'Manual Count'
-                                  })
-                                }}
-                                className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-muted/80 dark:hover:bg-[#252B33] text-foreground dark:text-zinc-300 border border-border dark:border-[#2B3037] text-[11px] transition-colors"
-                                title="Adjust Stock"
-                              >
-                                <SlidersHorizontal className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingItem(item)
-                                  setItemFormData({
-                                    name: item.name,
-                                    description: item.description || '',
-                                    category: item.category,
-                                    quantity: item.quantity.toString(),
-                                    unit: item.unit,
-                                    minQuantity: item.minQuantity.toString(),
-                                    status: item.status
-                                  })
-                                  setShowItemModal(true)
-                                }}
-                                className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-muted/80 dark:hover:bg-[#252B33] text-foreground dark:text-zinc-300 border border-border dark:border-[#2B3037] text-[11px] transition-colors"
-                                title="Edit Item"
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteItem(item.id)}
-                                className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-rose-500/10 dark:hover:bg-rose-950/40 text-rose-500 dark:text-rose-400 border border-border dark:border-[#2B3037] hover:border-rose-500/30 text-[11px] transition-colors"
-                                title="Delete Item"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAdjustModal(item)
+                                    setAdjustForm({
+                                      newQuantity: item.quantity.toString(),
+                                      location: item.stocks && item.stocks.length > 0 ? item.stocks[0].location : 'Main Storage',
+                                      reason: 'Manual Count'
+                                    })
+                                  }}
+                                  className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-muted/80 dark:hover:bg-[#252B33] text-foreground dark:text-zinc-300 border border-border dark:border-[#2B3037] text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  title="Adjust Stock"
+                                  aria-label={`Adjust stock for ${item.name}`}
+                                >
+                                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingItem(item)
+                                    setItemFormData({
+                                      name: item.name,
+                                      description: item.description || '',
+                                      category: item.category,
+                                      quantity: item.quantity.toString(),
+                                      unit: item.unit,
+                                      minQuantity: item.minQuantity.toString(),
+                                      status: item.status
+                                    })
+                                    setShowItemModal(true)
+                                  }}
+                                  className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-muted/80 dark:hover:bg-[#252B33] text-foreground dark:text-zinc-300 border border-border dark:border-[#2B3037] text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  title="Edit Item"
+                                  aria-label={`Edit ${item.name}`}
+                                >
+                                  <Edit className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteItem(item.id)}
+                                  className="h-7 px-2 rounded-lg bg-muted dark:bg-[#1C2025] hover:bg-rose-500/10 dark:hover:bg-rose-950/40 text-rose-500 dark:text-rose-400 border border-border dark:border-[#2B3037] hover:border-rose-500/30 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  title="Delete Item"
+                                  aria-label={`Delete ${item.name}`}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                             </div>
                           </td>
                         </tr>
@@ -807,6 +821,14 @@ function UnifiedInventoryContent() {
                     )}
                   </tbody>
                 </table>
+                </div>
+                <TablePagination
+                  totalItems={filteredItems.length}
+                  page={itemsPagination.page}
+                  pageSize={itemsPagination.pageSize}
+                  onPageChange={itemsPagination.setPage}
+                  onPageSizeChange={itemsPagination.setPageSize}
+                />
               </div>
             )}
 
@@ -823,8 +845,9 @@ function UnifiedInventoryContent() {
               <div className="py-20 flex justify-center"><PremiumSpinner /></div>
             ) : (
               <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
+                <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-left text-sm text-foreground dark:text-zinc-100">
-                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-500 font-semibold uppercase tracking-wider text-[10px]">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-500 font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="p-4">PO Number</th>
                       <th className="p-4">Supplier / Vendor</th>
@@ -836,7 +859,7 @@ function UnifiedInventoryContent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border dark:divide-[#1A1D21]">
-                    {orders.map(order => {
+                    {ordersPagination.paginatedItems.map(order => {
                       const st = PO_STATUS_CONFIG[order.status]
                       return (
                         <tr key={order.id} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
@@ -922,6 +945,14 @@ function UnifiedInventoryContent() {
                     )}
                   </tbody>
                 </table>
+                </div>
+                <TablePagination
+                  totalItems={orders.length}
+                  page={ordersPagination.page}
+                  pageSize={ordersPagination.pageSize}
+                  onPageChange={ordersPagination.setPage}
+                  onPageSizeChange={ordersPagination.setPageSize}
+                />
               </div>
             )}
 
@@ -1013,8 +1044,10 @@ function UnifiedInventoryContent() {
               {loadingTransfers ? (
                 <div className="py-16 flex justify-center"><PremiumSpinner /></div>
               ) : (
+                <>
+                <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
                     <tr>
                       <th className="p-4">STO #</th>
                       <th className="p-4">Route</th>
@@ -1031,7 +1064,7 @@ function UnifiedInventoryContent() {
                         </td>
                       </tr>
                     ) : (
-                      transfers.map((sto) => (
+                      transfersPagination.paginatedItems.map((sto) => (
                         <tr key={sto.id}>
                           <td className="p-4 font-mono font-bold">{sto.transferNumber}</td>
                           <td className="p-4 font-mono">
@@ -1063,6 +1096,15 @@ function UnifiedInventoryContent() {
                     )}
                   </tbody>
                 </table>
+                </div>
+                <TablePagination
+                  totalItems={transfers.length}
+                  page={transfersPagination.page}
+                  pageSize={transfersPagination.pageSize}
+                  onPageChange={transfersPagination.setPage}
+                  onPageSizeChange={transfersPagination.setPageSize}
+                />
+                </>
               )}
             </div>
           </div>
@@ -1288,7 +1330,7 @@ function UnifiedInventoryContent() {
                 required
                 value={poFormData.vendorId}
                 onChange={e => setPoFormData({ ...poFormData, vendorId: e.target.value })}
-                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
               >
                 <option value="">Select Vendor...</option>
                 {vendors.map(v => (
@@ -1340,7 +1382,7 @@ function UnifiedInventoryContent() {
                     required
                     value={line.itemId}
                     onChange={e => handlePoItemChange(idx, 'itemId', e.target.value)}
-                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
                   >
                     <option value="">Select Catalog Item...</option>
                     {procurementCatalog.map(catItem => (
@@ -1432,7 +1474,7 @@ function UnifiedInventoryContent() {
               required
               value={receiveForm.targetLocation}
               onChange={e => setReceiveForm({ ...receiveForm, targetLocation: e.target.value })}
-              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus:outline-none focus:border-ring"
+              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg p-2.5 text-xs text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
             >
               <option value="MAIN_WAREHOUSE">Main Storeroom A</option>
               <option value="KITCHEN_STORE">Kitchen Store</option>

@@ -470,10 +470,7 @@ function BookingAnalyticsContent({ onExport, onBookingClick }: BookingAnalyticsP
               <div className="p-3 bg-blue-500/10 dark:bg-blue-500/20 rounded-xl">
                 <Calendar className="w-6 h-6 text-blue-500" />
               </div>
-              <div className="flex items-center gap-1 text-emerald-500 text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                <span>+12.5%</span>
-              </div>
+              <span className="text-xs font-mono text-muted-foreground">Selected Window</span>
             </div>
             <div className="text-2xl font-bold text-foreground dark:text-white mb-1">{allBookings.length}</div>
             <div className="text-muted-foreground text-sm">Total Bookings</div>
@@ -484,10 +481,7 @@ function BookingAnalyticsContent({ onExport, onBookingClick }: BookingAnalyticsP
               <div className="p-3 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-xl">
                 <Users className="w-6 h-6 text-emerald-500" />
               </div>
-              <div className="flex items-center gap-1 text-emerald-500 text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                <span>+8.3%</span>
-              </div>
+              <span className="text-xs font-mono text-muted-foreground">Profiles</span>
             </div>
             <div className="text-2xl font-bold text-foreground dark:text-white mb-1">{guestInsights?.totalGuests ?? 0}</div>
             <div className="text-muted-foreground text-sm">Total Guests</div>
@@ -498,10 +492,7 @@ function BookingAnalyticsContent({ onExport, onBookingClick }: BookingAnalyticsP
               <div className="p-3 bg-purple-500/10 dark:bg-purple-500/20 rounded-xl">
                 <Bed className="w-6 h-6 text-purple-500" />
               </div>
-              <div className="flex items-center gap-1 text-emerald-500 text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                <span>+5.2%</span>
-              </div>
+              <span className="text-xs font-mono text-muted-foreground">Duration</span>
             </div>
             <div className="text-2xl font-bold text-foreground dark:text-white mb-1">{guestInsights?.averageStay ?? 0}</div>
             <div className="text-muted-foreground text-sm">Avg Stay (days)</div>
@@ -512,12 +503,9 @@ function BookingAnalyticsContent({ onExport, onBookingClick }: BookingAnalyticsP
               <div className="p-3 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl">
                 <Star className="w-6 h-6 text-amber-500" />
               </div>
-              <div className="flex items-center gap-1 text-emerald-500 text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                <span>+2.1%</span>
-              </div>
+              <span className="text-xs font-mono text-muted-foreground">Feedback Avg</span>
             </div>
-            <div className="text-2xl font-bold text-foreground dark:text-white mb-1">{guestInsights?.satisfaction ?? 0}</div>
+            <div className="text-2xl font-bold text-foreground dark:text-white mb-1">{guestInsights?.satisfaction ?? '—'}</div>
             <div className="text-muted-foreground text-sm">Guest Rating</div>
           </div>
         </motion.div>

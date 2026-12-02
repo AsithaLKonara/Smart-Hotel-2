@@ -117,15 +117,15 @@ export function AgodaVccViewer({ bookingId }: { bookingId: string }) {
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-xs">
                   <div>
-                    <span className="text-[9px] text-slate-400 block uppercase">Expires</span>
+                    <span className="text-[11px] text-slate-400 block uppercase">Expires</span>
                     <span className="font-mono font-medium">{data.expireDate || 'MM/YY'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 block uppercase">CVV / CVC</span>
+                    <span className="text-[11px] text-slate-400 block uppercase">CVV / CVC</span>
                     <span className="font-mono font-medium">{revealed ? data.secureInd : '•••'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 block uppercase">Balance</span>
+                    <span className="text-[11px] text-slate-400 block uppercase">Balance</span>
                     <span className="font-mono font-bold text-[#D4AF37]">
                       {data.currencyCode} {data.futureBalance || data.currentBalance}
                     </span>

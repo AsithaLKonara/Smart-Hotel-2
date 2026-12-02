@@ -33,6 +33,7 @@ import toast from 'react-hot-toast'
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import { RoomActionDesk } from '@/components/dashboard/room-action-desk'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
 import { ExpressCheckInModal } from '@/components/dashboard/express-checkin-modal'
@@ -76,6 +77,9 @@ function ReceptionistOperationsContent() {
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
   const [isDayRosterOpen, setIsDayRosterOpen] = useState(false)
   const [isExpressModalOpen, setIsExpressModalOpen] = useState(false)
+  const [shiftReconcileOpen, setShiftReconcileOpen] = useState(false)
+  const [declaredCash, setDeclaredCash] = useState('')
+  const [reconcilingShift, setReconcilingShift] = useState(false)
   
   // Reservations Table Sub-Filters
   const [rosterSearch, setRosterSearch] = useState("")
@@ -464,28 +468,37 @@ function ReceptionistOperationsContent() {
     )
   }
 
-  const handleShiftClose = async () => {
-    const cash = prompt('Enter total cash in drawer ($):')
-    if (!cash) return
+  const handleShiftClose = () => {
+    setDeclaredCash('')
+    setShiftReconcileOpen(true)
+  }
+
+  const submitShiftReconcile = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!declaredCash.trim()) return
+    setReconcilingShift(true)
     try {
       const res = await fetch('/api/accounting/shift-reconciliation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           userId: session?.user?.id || '00000000-0000-0000-0000-000000000000',
-          shiftStart: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), 
+          shiftStart: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
           shiftEnd: new Date().toISOString(),
-          declaredCash: Number(cash)
-        })
+          declaredCash: Number(declaredCash),
+        }),
       })
       const data = await res.json()
       if (res.ok) {
         toast.success(`Shift reconciled! Variance: $${data.data.variance} (${data.data.status})`)
+        setShiftReconcileOpen(false)
       } else {
-        toast.error('Reconciliation failed')
+        toast.error(data.error || 'Reconciliation failed')
       }
     } catch {
       toast.error('Failed to submit shift reconciliation')
+    } finally {
+      setReconcilingShift(false)
     }
   }
 
@@ -573,7 +586,7 @@ function ReceptionistOperationsContent() {
                       placeholder="Search room, guest, booking..."
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
-                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-10 pr-3.5 h-9 rounded-lg placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-ring dark:focus:border-zinc-400 transition-colors"
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-10 pr-3.5 h-9 rounded-lg placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 transition-colors"
                     />
                   </div>
 
@@ -658,9 +671,9 @@ function ReceptionistOperationsContent() {
                   <div className="flex items-center gap-1.5 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 h-9 text-xs shrink-0 font-mono">
                     <span className="font-bold text-foreground dark:text-white">{format(selectedDate, 'MMM dd')}</span>
                     {isToday(selectedDate) ? (
-                      <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">TODAY</span>
+                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">TODAY</span>
                     ) : (
-                      <span className="text-[9px] text-amber-600 dark:text-amber-400 font-bold bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">FOCAL</span>
+                      <span className="text-[11px] text-amber-600 dark:text-amber-400 font-bold bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">FOCAL</span>
                     )}
                   </div>
 
@@ -695,7 +708,7 @@ function ReceptionistOperationsContent() {
                     <span className="text-[10px] font-bold text-muted-foreground dark:text-zinc-500 uppercase">In</span>
                     <input
                       type="date"
-                      className="bg-transparent text-foreground dark:text-white focus:outline-none cursor-pointer w-[110px]"
+                      className="bg-transparent text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer w-[110px]"
                       value={availabilityDates.checkIn}
                       onChange={e => setAvailabilityDates({...availabilityDates, checkIn: e.target.value})}
                     />
@@ -703,7 +716,7 @@ function ReceptionistOperationsContent() {
                     <span className="text-[10px] font-bold text-muted-foreground dark:text-zinc-500 uppercase">Out</span>
                     <input
                       type="date"
-                      className="bg-transparent text-foreground dark:text-white focus:outline-none cursor-pointer w-[110px]"
+                      className="bg-transparent text-foreground dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer w-[110px]"
                       value={availabilityDates.checkOut}
                       onChange={e => setAvailabilityDates({...availabilityDates, checkOut: e.target.value})}
                     />
@@ -725,7 +738,7 @@ function ReceptionistOperationsContent() {
                     <button
                       onClick={() => setSplitMode('calendar-focus')}
                       className={cn(
-                        "text-[9px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
+                        "text-[11px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
                         splitMode === 'calendar-focus'
                           ? "bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm"
                           : "text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white"
@@ -737,7 +750,7 @@ function ReceptionistOperationsContent() {
                     <button
                       onClick={() => setSplitMode('equal')}
                       className={cn(
-                        "text-[9px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
+                        "text-[11px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
                         splitMode === 'equal'
                           ? "bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm"
                           : "text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white"
@@ -749,7 +762,7 @@ function ReceptionistOperationsContent() {
                     <button
                       onClick={() => setSplitMode('matrix-focus')}
                       className={cn(
-                        "text-[9px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
+                        "text-[11px] font-mono font-semibold uppercase tracking-wider px-2 h-7 rounded transition-all flex items-center",
                         splitMode === 'matrix-focus'
                           ? "bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm"
                           : "text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white"
@@ -843,7 +856,7 @@ function ReceptionistOperationsContent() {
                   placeholder="Search guest, email, code, room..."
                   value={rosterSearch}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-9 pr-3 py-2 rounded-lg placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-ring dark:focus:border-zinc-400 transition-colors"
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs text-foreground dark:text-white pl-9 pr-3 py-2 rounded-lg placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400 transition-colors"
                 />
               </div>
 
@@ -968,7 +981,7 @@ function ReceptionistOperationsContent() {
                                   setSelectedRoom(room)
                                   setHighlightedRoomId(room.id)
                                 }}
-                                className="h-7 px-2 text-[10px] text-white/50 hover:text-white"
+                                className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground dark:text-zinc-400 dark:hover:text-white"
                               >
                                 Room Desk →
                               </Button>
@@ -1019,6 +1032,38 @@ function ReceptionistOperationsContent() {
         onClose={() => setViewingBookingId(null)}
         onStatusUpdated={() => queryClient.invalidateQueries({ queryKey: ['admin-reception-data'] })}
       />
+
+      <Dialog open={shiftReconcileOpen} onOpenChange={setShiftReconcileOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Close & Reconcile Cash Drawer</DialogTitle>
+            <DialogDescription>Enter the physical cash count in the front-desk drawer to close the current shift.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={submitShiftReconcile} className="space-y-4 mt-2">
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">
+                Declared Cash Amount ($) *
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                required
+                value={declaredCash}
+                onChange={(e) => setDeclaredCash(e.target.value)}
+                placeholder="0.00"
+                className="w-full h-10 px-3 rounded-lg bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setShiftReconcileOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={reconcilingShift}>
+                {reconcilingShift ? 'Reconciling...' : 'Submit Reconciliation'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AdminPageShell>
   )
 }

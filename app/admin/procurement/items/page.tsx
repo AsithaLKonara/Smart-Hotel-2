@@ -93,15 +93,15 @@ export default function ItemsPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="col-span-2">
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Item Name</label>
-                  <input required value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input required value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">SKU</label>
-                  <input value={formData.sku} onChange={e=>setFormData({...formData, sku: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input value={formData.sku} onChange={e=>setFormData({...formData, sku: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Category</label>
-                  <select value={formData.category} onChange={e=>setFormData({...formData, category: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+                  <select value={formData.category} onChange={e=>setFormData({...formData, category: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary">
                     <option value="FOOD">Food</option>
                     <option value="BEVERAGE">Beverage</option>
                     <option value="LINEN">Linen</option>
@@ -110,7 +110,7 @@ export default function ItemsPage() {
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Unit of Measure</label>
-                  <select value={formData.unit} onChange={e=>setFormData({...formData, unit: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+                  <select value={formData.unit} onChange={e=>setFormData({...formData, unit: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary">
                     <option value="KG">KG</option>
                     <option value="LITER">Liter</option>
                     <option value="PIECE">Piece</option>
@@ -119,15 +119,15 @@ export default function ItemsPage() {
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Unit Price</label>
-                  <input type="number" step="0.01" required value={formData.unitPrice} onChange={e=>setFormData({...formData, unitPrice: parseFloat(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="number" step="0.01" required value={formData.unitPrice} onChange={e=>setFormData({...formData, unitPrice: parseFloat(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Par Level (Min Stock)</label>
-                  <input type="number" required value={formData.parLevel} onChange={e=>setFormData({...formData, parLevel: parseInt(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="number" required value={formData.parLevel} onChange={e=>setFormData({...formData, parLevel: parseInt(e.target.value)})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-xs text-muted-foreground dark:text-slate-400">Preferred Vendor</label>
-                  <select value={formData.vendorId} onChange={e=>setFormData({...formData, vendorId: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+                  <select value={formData.vendorId} onChange={e=>setFormData({...formData, vendorId: e.target.value})} className="w-full p-2 rounded bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white mt-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary">
                     <option value="">Select Vendor...</option>
                     {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
                   </select>

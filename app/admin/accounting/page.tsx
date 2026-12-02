@@ -344,8 +344,9 @@ export default function AccountingHubPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2 bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-hidden">
+                    <div className="overflow-x-auto max-h-[60vh]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
+                      <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
                         <tr>
                           <th className="p-3.5">Property</th>
                           <th className="p-3.5">Local CCY</th>
@@ -368,6 +369,7 @@ export default function AccountingHubPage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
 
                   <Card className="bg-card dark:bg-[#121417] border-border dark:border-[#1E2227]">
@@ -543,8 +545,9 @@ export default function AccountingHubPage() {
 
             {franchiseReport && (
               <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl overflow-hidden">
+                <div className="overflow-x-auto max-h-[60vh]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
+                  <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
                     <tr>
                       <th className="p-3.5">Property</th>
                       <th className="p-3.5 text-right">Gross Revenue</th>
@@ -573,6 +576,7 @@ export default function AccountingHubPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </div>

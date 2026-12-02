@@ -16,6 +16,9 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
+import { useLuxuryConfirm } from '@/components/ui/luxury-confirm-dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { useTablePagination, useTableSort, SortableHeader, TablePagination } from '@/components/ui/data-table-controls'
 
 interface GroupRow {
   id: string
@@ -53,6 +56,7 @@ export function GroupsClient({
   initialGroups: GroupRow[]
   properties: PropertyOption[]
 }) {
+  const confirm = useLuxuryConfirm()
   const [activeTab, setActiveTab] = useState<'MASTER_CONTRACTS' | 'ALLOTMENTS'>('MASTER_CONTRACTS')
   const [search, setSearch] = useState('')
   const [filterMode, setFilterMode] = useState<'ACTIVE' | 'PAST'>('ACTIVE')
@@ -61,6 +65,7 @@ export function GroupsClient({
   const [selectedContract, setSelectedContract] = useState<any | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const [contractName, setContractName] = useState('')
   const [organizerName, setOrganizerName] = useState('')
@@ -109,6 +114,14 @@ export function GroupsClient({
   }
 
   const releaseContract = async (code: string) => {
+    const approved = await confirm({
+      title: 'Release Master Group Contract',
+      description: `This will permanently release all blocked room inventory across sister properties under contract ${code}. Type the contract code to confirm.`,
+      confirmText: 'Release Contract',
+      variant: 'danger',
+      requireConfirmText: code,
+    })
+    if (!approved) return
     try {
       const res = await fetch(`/api/crs/group-blocks/${encodeURIComponent(code)}`, {
         method: 'PATCH',
@@ -127,8 +140,17 @@ export function GroupsClient({
 
   const handleCreateContract = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError(null)
+    if (!contractName.trim() || !organizerName.trim() || !organizerEmail.trim()) {
+      setFormError('Contract name, organizer name, and organizer email are required.')
+      return
+    }
+    if (startDate && endDate && endDate < startDate) {
+      setFormError('End date cannot be earlier than start date.')
+      return
+    }
     if (allocations.length === 0) {
-      toast.error('Add at least one property allocation')
+      setFormError('Add at least one property allocation.')
       return
     }
     setSubmitting(true)
@@ -157,9 +179,12 @@ export function GroupsClient({
       setContractName('')
       setOrganizerName('')
       setOrganizerEmail('')
+      setFormError(null)
       fetchContracts()
     } catch (err: any) {
-      toast.error(err.message || 'Creation failed')
+      const msg = err.message || 'Creation failed'
+      setFormError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -183,17 +208,32 @@ export function GroupsClient({
       c.organizerName.toLowerCase().includes(search.toLowerCase())
   )
 
+  const {
+    sortKey: contractSortKey,
+    sortDir: contractSortDir,
+    toggleSort: toggleContractSort,
+    sortedItems: sortedContracts,
+  } = useTableSort(filteredContracts, (c, key) => {
+    if (key === 'name') return c.contractName
+    if (key === 'organizer') return c.organizerName
+    if (key === 'startDate') return c.startDate ? new Date(c.startDate) : 0
+    if (key === 'status') return c.status
+    return ''
+  })
+  const contractsPagination = useTablePagination(sortedContracts, 15)
+  const allotmentsPagination = useTablePagination(filteredGroups, 15)
+
   return (
     <AdminPageShell
       title="Group Master Folios"
       subtitle="Manage room blocks, allotments, and master accounts."
       onRefresh={fetchContracts}
       actions={
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1 overflow-x-auto max-w-full">
             <button
               onClick={() => setActiveTab('MASTER_CONTRACTS')}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+              className={`px-3 py-1.5 rounded-md text-xs font-mono transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === 'MASTER_CONTRACTS'
                   ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
                   : 'text-muted-foreground dark:text-zinc-400'
@@ -203,7 +243,7 @@ export function GroupsClient({
             </button>
             <button
               onClick={() => setActiveTab('ALLOTMENTS')}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+              className={`px-3 py-1.5 rounded-md text-xs font-mono transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === 'ALLOTMENTS'
                   ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
                   : 'text-muted-foreground dark:text-zinc-400'
@@ -214,7 +254,7 @@ export function GroupsClient({
           </div>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-sm"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="w-4 h-4" /> New Group Block
           </button>
@@ -230,7 +270,7 @@ export function GroupsClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search groups, contracts, or organizers..."
-              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg pl-10 pr-4 py-2 text-xs font-mono text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-ring"
+              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg pl-10 pr-4 py-2 text-xs font-mono text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring"
             />
           </div>
           {activeTab === 'ALLOTMENTS' && (
@@ -260,14 +300,15 @@ export function GroupsClient({
         </div>
 
         {activeTab === 'MASTER_CONTRACTS' ? (
-          <div className="overflow-x-auto">
+          <>
+          <div className="overflow-x-auto max-h-[65vh]">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] uppercase tracking-wider font-mono text-muted-foreground dark:text-zinc-400">
-                  <th className="p-4">Master Contract</th>
-                  <th className="p-4">Organizer</th>
-                  <th className="p-4">Stay Window</th>
-                  <th className="p-4">Status</th>
+              <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227]">
+                <tr className="uppercase tracking-wider font-mono text-muted-foreground dark:text-zinc-400">
+                  <th className="p-4"><SortableHeader label="Master Contract" sortKey="name" activeKey={contractSortKey} sortDir={contractSortDir} onSort={toggleContractSort} /></th>
+                  <th className="p-4"><SortableHeader label="Organizer" sortKey="organizer" activeKey={contractSortKey} sortDir={contractSortDir} onSort={toggleContractSort} /></th>
+                  <th className="p-4"><SortableHeader label="Stay Window" sortKey="startDate" activeKey={contractSortKey} sortDir={contractSortDir} onSort={toggleContractSort} /></th>
+                  <th className="p-4"><SortableHeader label="Status" sortKey="status" activeKey={contractSortKey} sortDir={contractSortDir} onSort={toggleContractSort} /></th>
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -279,14 +320,14 @@ export function GroupsClient({
                       Loading master group contracts...
                     </td>
                   </tr>
-                ) : filteredContracts.length === 0 ? (
+                ) : contractsPagination.paginatedItems.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-10 text-center font-mono text-muted-foreground dark:text-zinc-500">
-                      No multi-property master contracts found. Click &ldquo;New Master Block&rdquo; to create one.
+                      No multi-property master contracts found. Click &ldquo;New Group Block&rdquo; to create one.
                     </td>
                   </tr>
                 ) : (
-                  filteredContracts.map((c) => (
+                  contractsPagination.paginatedItems.map((c) => (
                     <tr key={c.contractCode} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
                       <td className="p-4">
                         <div className="font-semibold text-foreground dark:text-white">{c.contractName}</div>
@@ -333,11 +374,20 @@ export function GroupsClient({
               </tbody>
             </table>
           </div>
+          <TablePagination
+            totalItems={sortedContracts.length}
+            page={contractsPagination.page}
+            pageSize={contractsPagination.pageSize}
+            onPageChange={contractsPagination.setPage}
+            onPageSizeChange={contractsPagination.setPageSize}
+          />
+          </>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="overflow-x-auto max-h-[65vh]">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-xs uppercase tracking-wider font-mono text-muted-foreground dark:text-zinc-400">
+              <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227]">
+                <tr className="text-xs uppercase tracking-wider font-mono text-muted-foreground dark:text-zinc-400">
                   <th className="p-4 font-medium">Group Name</th>
                   <th className="p-4 font-medium">Dates</th>
                   <th className="p-4 font-medium">Allotment</th>
@@ -346,14 +396,14 @@ export function GroupsClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border dark:divide-[#1E2227]">
-                {filteredGroups.length === 0 ? (
+                {allotmentsPagination.paginatedItems.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-muted-foreground dark:text-zinc-500 font-mono text-xs">
                       No matching group blocks found.
                     </td>
                   </tr>
                 ) : (
-                  filteredGroups.map((group) => (
+                  allotmentsPagination.paginatedItems.map((group) => (
                     <tr key={group.id} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
                       <td className="p-4">
                         <div className="font-medium text-foreground dark:text-white">{group.name}</div>
@@ -384,95 +434,120 @@ export function GroupsClient({
               </tbody>
             </table>
           </div>
+          <TablePagination
+            totalItems={filteredGroups.length}
+            page={allotmentsPagination.page}
+            pageSize={allotmentsPagination.pageSize}
+            onPageChange={allotmentsPagination.setPage}
+            onPageSizeChange={allotmentsPagination.setPageSize}
+          />
+          </>
         )}
       </div>
 
       {/* Inspect Master Contract Modal */}
-      {selectedContract && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#2B3037] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-border dark:border-[#1E2227] pb-4">
-              <div>
-                <span className="text-[11px] font-mono uppercase text-blue-600 dark:text-blue-400">{selectedContract.contractCode}</span>
-                <h3 className="text-lg font-bold text-foreground dark:text-white">{selectedContract.contractName}</h3>
-                <p className="text-xs text-muted-foreground font-mono">
-                  {selectedContract.organizerName} ({selectedContract.organizerEmail})
-                </p>
-              </div>
-              <button
-                onClick={() => setSelectedContract(null)}
-                className="p-1.5 rounded-lg bg-muted/40 dark:bg-[#181A1D] border border-border dark:border-[#2B3037]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 text-xs font-mono">
-              <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
-                <span className="text-muted-foreground block text-[10px] uppercase">Properties</span>
-                <span className="text-base font-bold text-foreground dark:text-white">{selectedContract.totalProperties}</span>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
-                <span className="text-muted-foreground block text-[10px] uppercase">Total Blocked</span>
-                <span className="text-base font-bold text-foreground dark:text-white">{selectedContract.totalRoomsBlocked} Rooms</span>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
-                <span className="text-muted-foreground block text-[10px] uppercase">Nightly Gross</span>
-                <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                  ${Number(selectedContract.consolidatedNightlyRate || 0).toFixed(2)}
+      <Dialog open={Boolean(selectedContract)} onOpenChange={(o) => !o && setSelectedContract(null)}>
+        <DialogContent className="max-w-2xl space-y-5">
+          {selectedContract && (
+            <>
+              <DialogHeader className="border-b border-border dark:border-[#1E2227] pb-4 text-left">
+                <span className="text-[11px] font-mono uppercase text-blue-600 dark:text-blue-400">
+                  {selectedContract.contractCode}
                 </span>
-              </div>
-            </div>
+                <DialogTitle className="text-lg font-bold text-foreground dark:text-white">
+                  {selectedContract.contractName}
+                </DialogTitle>
+                <DialogDescription className="text-xs font-mono">
+                  {selectedContract.organizerName} ({selectedContract.organizerEmail})
+                </DialogDescription>
+              </DialogHeader>
 
-            <div className="space-y-3">
-              {(selectedContract.participatingProperties || []).map((prop: any) => (
-                <div
-                  key={prop.propertyId}
-                  className="p-4 rounded-xl bg-muted/20 dark:bg-[#181A1D] border border-border dark:border-[#22262B] space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-blue-500" />
-                      {prop.propertyName} ({prop.propertyCode})
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    {prop.blocks.map((b: any) => (
-                      <div key={b.blockId} className="flex justify-between text-xs font-mono text-muted-foreground dark:text-zinc-300">
-                        <span>{b.roomTypeName}</span>
-                        <span>
-                          {b.blockedCount} rooms @ ${Number(b.contractedRate).toFixed(2)}/night
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+              <div className="grid grid-cols-3 gap-3 text-xs font-mono">
+                <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
+                  <span className="text-muted-foreground block text-[11px] uppercase">Properties</span>
+                  <span className="text-base font-bold text-foreground dark:text-white">{selectedContract.totalProperties}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+                <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
+                  <span className="text-muted-foreground block text-[11px] uppercase">Total Blocked</span>
+                  <span className="text-base font-bold text-foreground dark:text-white">{selectedContract.totalRoomsBlocked} Rooms</span>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/30 dark:bg-[#181A1D] border border-border dark:border-[#22262B]">
+                  <span className="text-muted-foreground block text-[11px] uppercase">Nightly Gross</span>
+                  <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                    ${Number(selectedContract.consolidatedNightlyRate || 0).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {(selectedContract.participatingProperties || []).map((prop: any) => (
+                  <div
+                    key={prop.propertyId}
+                    className="p-4 rounded-xl bg-muted/20 dark:bg-[#181A1D] border border-border dark:border-[#22262B] space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-sm flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-blue-500" />
+                        {prop.propertyName} ({prop.propertyCode})
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {prop.blocks.map((b: any) => (
+                        <div key={b.blockId} className="flex justify-between text-xs font-mono text-muted-foreground dark:text-zinc-300">
+                          <span>{b.roomTypeName}</span>
+                          <span>
+                            {b.blockedCount} rooms @ ${Number(b.contractedRate).toFixed(2)}/night
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Create Master Contract Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#2B3037] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border dark:border-[#1E2227] pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-blue-500" />
-                <h3 className="text-base font-bold text-foreground dark:text-white">
-                  Create Multi-Property Master Group Contract
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="p-1.5 rounded-lg bg-muted/40 dark:bg-[#181A1D] border border-border dark:border-[#2B3037]"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <Dialog
+        open={showCreateModal}
+        onOpenChange={async (o) => {
+          if (!o) {
+            const isDirty = Boolean(contractName.trim() || organizerName.trim() || organizerEmail.trim())
+            if (isDirty) {
+              const discard = await confirm({
+                title: 'Discard Unsaved Group Contract?',
+                description: 'You have unsaved master contract details. Discard changes and close?',
+                confirmText: 'Discard',
+                variant: 'warning',
+              })
+              if (!discard) return
+            }
+            setFormError(null)
+            setShowCreateModal(false)
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl space-y-5">
+          <DialogHeader className="border-b border-border dark:border-[#1E2227] pb-3 text-left">
+            <div className="flex items-center gap-2">
+              <Layers className="w-5 h-5 text-blue-500" />
+              <DialogTitle className="text-base font-bold text-foreground dark:text-white">
+                Create Multi-Property Master Group Contract
+              </DialogTitle>
             </div>
+            <DialogDescription className="text-xs font-mono">
+              Block rooms and negotiate group rates across sister properties.
+            </DialogDescription>
+          </DialogHeader>
 
-            <form onSubmit={handleCreateContract} className="space-y-4">
+          <form onSubmit={handleCreateContract} className="space-y-4">
+              {formError && (
+                <div role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                  {formError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-mono uppercase text-muted-foreground mb-1">Contract Name *</label>
@@ -641,8 +716,9 @@ export function GroupsClient({
                       <div className="col-span-1 flex justify-end">
                         <button
                           type="button"
+                          aria-label={`Remove allocation row ${idx + 1}`}
                           onClick={() => setAllocations((prev) => prev.filter((_, i) => i !== idx))}
-                          className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded"
+                          className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -670,9 +746,8 @@ export function GroupsClient({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </AdminPageShell>
   )
 }

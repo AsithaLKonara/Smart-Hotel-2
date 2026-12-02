@@ -174,7 +174,7 @@ export default function MessagingCenter() {
                                 value={newMessage}
                                 onChange={e => setNewMessage(e.target.value)}
                                 placeholder="Type a message to the guest..." 
-                                className="flex-1 p-3 rounded-xl bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="flex-1 p-3 rounded-xl bg-background dark:bg-black/50 border border-input dark:border-white/10 text-foreground dark:text-white placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:ring-1 focus:ring-primary"
                               />
                               <Button type="submit" size="icon" className="h-12 w-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
                                   <Send className="w-5 h-5" />

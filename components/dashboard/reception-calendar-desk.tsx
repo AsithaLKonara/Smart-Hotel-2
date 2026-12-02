@@ -234,7 +234,7 @@ export function ReceptionCalendarDesk({
     <div className="flex flex-col h-full space-y-4">
       {/* 1. Unified Calendar Control & Focal Date Toolbar (Rendered only when not lifted to parent) */}
       {!hideHeader && (
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-md space-y-3">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl p-3.5 backdrop-blur-md space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Navigation Controls */}
             <div className="flex items-center space-x-2">
@@ -242,18 +242,20 @@ export function ReceptionCalendarDesk({
                 onClick={handlePrevMonth}
                 variant="outline"
                 size="icon"
-                className="bg-white/5 border-white/10 text-white hover:bg-white/10 rounded-xl h-8 w-8"
+                aria-label="Previous month"
+                className="bg-muted/60 dark:bg-white/5 border-border dark:border-white/10 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/10 rounded-xl h-8 w-8"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </Button>
-              <div className="text-sm font-serif font-bold text-white min-w-[120px] text-center">
+              <div className="text-sm font-serif font-bold text-foreground dark:text-white min-w-[120px] text-center">
                 {format(currentMonth, 'MMMM yyyy')}
               </div>
               <Button
                 onClick={handleNextMonth}
                 variant="outline"
                 size="icon"
-                className="bg-white/5 border-white/10 text-white hover:bg-white/10 rounded-xl h-8 w-8"
+                aria-label="Next month"
+                className="bg-muted/60 dark:bg-white/5 border-border dark:border-white/10 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/10 rounded-xl h-8 w-8"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </Button>
@@ -272,9 +274,9 @@ export function ReceptionCalendarDesk({
               <div className="flex items-center gap-1.5 bg-muted/50 dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-2.5 py-1 text-xs">
                 <span className="font-bold text-foreground dark:text-white">{format(selectedDate, 'MMM dd')}</span>
                 {isToday(selectedDate) ? (
-                  <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-1 rounded">TODAY</span>
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-1 rounded">TODAY</span>
                 ) : (
-                  <span className="text-[9px] text-amber-600 dark:text-amber-300 font-bold bg-amber-500/10 px-1 rounded">FOCAL</span>
+                  <span className="text-[11px] text-amber-600 dark:text-amber-300 font-bold bg-amber-500/10 px-1 rounded">FOCAL</span>
                 )}
               </div>
 
@@ -351,7 +353,7 @@ export function ReceptionCalendarDesk({
                     <div>
                       <div className="text-xs font-semibold text-foreground dark:text-white flex items-center gap-1.5">
                         <span>{b.guest?.name || 'Guest'}</span>
-                        <Badge variant="outline" className="text-[9px] px-1 py-0 border-border dark:border-[#2B3037] bg-card dark:bg-[#181A1D] text-foreground dark:text-zinc-300 font-mono">
+                        <Badge variant="outline" className="text-[11px] px-1 py-0 border-border dark:border-[#2B3037] bg-card dark:bg-[#181A1D] text-foreground dark:text-zinc-300 font-mono">
                           #{roomNum}
                         </Badge>
                       </div>
@@ -449,7 +451,7 @@ export function ReceptionCalendarDesk({
                       {/* Occupancy Mini Heat Badge */}
                       <span
                         className={cn(
-                          "text-[9px] font-mono px-1 py-0.2 rounded font-semibold",
+                          "text-[11px] font-mono px-1 py-0.2 rounded font-semibold",
                           dayOccupancy >= 80
                             ? "bg-rose-500/20 text-rose-300"
                             : dayOccupancy >= 50
@@ -470,7 +472,8 @@ export function ReceptionCalendarDesk({
                     const roomNum = b.roomAssignments?.[0]?.room?.number || 'TBD'
 
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={b.id}
                         onClick={e => {
                           e.stopPropagation()
@@ -478,28 +481,28 @@ export function ReceptionCalendarDesk({
                           if (onSelectBooking) onSelectBooking(b)
                         }}
                         className={cn(
-                          "text-[9px] px-1.5 py-0.5 rounded truncate font-medium flex items-center justify-between transition-transform hover:scale-[1.02]",
+                          "w-full text-left text-[10px] px-1.5 py-0.5 rounded truncate font-medium flex items-center justify-between transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           isRoomMatch
                             ? "bg-amber-400 text-black font-bold ring-1 ring-amber-300 shadow-md"
                             : b.status === 'CHECKED_IN'
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
                             : b.status === 'CONFIRMED'
-                            ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                            : "bg-white/10 text-white/80 border border-white/10"
+                            ? "bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30"
+                            : "bg-muted dark:bg-white/10 text-foreground dark:text-white/80 border border-border dark:border-white/10"
                         )}
                       >
                         <span className="truncate max-w-[55px]">
                           {b.guest?.name?.split(' ')[0] || 'Guest'}
                         </span>
-                        <span className="font-mono text-[8px] opacity-80 shrink-0">
+                        <span className="font-mono text-[10px] opacity-80 shrink-0">
                           #{roomNum}
                         </span>
-                      </div>
+                      </button>
                     )
                   })}
 
                   {totalDayBookings > 2 && (
-                    <div className="text-[8px] text-white/40 text-center font-bold">
+                    <div className="text-[10px] text-muted-foreground dark:text-zinc-400 text-center font-bold">
                       +{totalDayBookings - 2} more
                     </div>
                   )}
@@ -507,7 +510,7 @@ export function ReceptionCalendarDesk({
 
                 {/* Bottom Occupancy Progress Bar */}
                 {totalDayBookings > 0 && (
-                  <div className="w-full bg-white/5 h-0.5 rounded-full mt-1 overflow-hidden">
+                  <div className="w-full bg-muted dark:bg-white/5 h-0.5 rounded-full mt-1 overflow-hidden">
                     <div
                       className={cn(
                         "h-full rounded-full transition-all",

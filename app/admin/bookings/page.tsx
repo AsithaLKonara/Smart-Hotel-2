@@ -14,6 +14,7 @@ import { useProperty } from '@/contexts/property-context'
 import toast from 'react-hot-toast'
 import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
 import { cn } from '@/lib/utils'
+import { useTableSort, useTablePagination, SortableHeader, TablePagination } from '@/components/ui/data-table-controls'
 
 export default function AdminBookingsPage() {
   const { data: session, status: authStatus } = useSession()
@@ -68,6 +69,28 @@ export default function AdminBookingsPage() {
     return matchesSearch && matchesStatus && matchesProperty
   })
 
+  const { sortKey, sortDir, toggleSort, sortedItems } = useTableSort(
+    filteredBookings,
+    (b, key) => {
+      switch (key) {
+        case 'code':
+          return b.confirmationCode || b.id
+        case 'guest':
+          return b.guest?.name || b.user?.name || ''
+        case 'checkIn':
+          return b.checkIn ? new Date(b.checkIn) : 0
+        case 'totalAmount':
+          return Number(b.totalAmount || 0)
+        case 'status':
+          return b.status
+        default:
+          return ''
+      }
+    }
+  )
+
+  const { page, setPage, pageSize, setPageSize, paginatedItems } = useTablePagination(sortedItems, 15)
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'CONFIRMED':
@@ -85,9 +108,13 @@ export default function AdminBookingsPage() {
 
   if (authStatus === 'loading' || loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <PremiumSpinner size="lg" text="Loading Reservations Roster..." />
-      </div>
+      <AdminPageShell
+        title="Reservations Roster & Folios"
+        subtitle="Centralized reservation registry, stay allocations, guest billing folios, and lifecycle settlements."
+      >
+        <div className="h-14 rounded-2xl bg-muted/60 dark:bg-[#121417] animate-pulse mb-6" />
+        <div className="h-96 rounded-2xl bg-muted/60 dark:bg-[#121417] animate-pulse" />
+      </AdminPageShell>
     )
   }
 
@@ -107,14 +134,14 @@ export default function AdminBookingsPage() {
               placeholder="Search guest, email, code, room..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white pl-9 pr-3 py-2 rounded-xl placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus:outline-none focus:border-ring dark:focus:border-zinc-400"
+              className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white pl-9 pr-3 py-2 rounded-xl placeholder:text-muted-foreground dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400"
             />
           </div>
 
           <select
             value={propertyFilter}
             onChange={(e) => setPropertyFilter(e.target.value)}
-            className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus:outline-none focus:border-ring dark:focus:border-zinc-400"
+            className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] text-xs font-mono text-foreground dark:text-white px-3 py-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-ring dark:focus:border-zinc-400"
           >
             <option value="all">All Destinations</option>
             {properties.map(p => (
@@ -144,28 +171,38 @@ export default function AdminBookingsPage() {
 
       {/* Bookings Table (Section 4.C) */}
       <div className="rounded-2xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[68vh]">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 uppercase text-[10px] font-semibold tracking-wider">
+            <thead className="sticky top-0 z-10 bg-muted/95 dark:bg-[#141619]/95 backdrop-blur-sm border-b border-border dark:border-[#1E2227] text-muted-foreground dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
-                <th className="py-3 px-4">Confirmation</th>
-                <th className="py-3 px-4 font-sans">Guest Profile</th>
+                <th className="py-3 px-4">
+                  <SortableHeader label="Confirmation" sortKey="code" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                </th>
+                <th className="py-3 px-4 font-sans">
+                  <SortableHeader label="Guest Profile" sortKey="guest" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                </th>
                 <th className="py-3 px-4">Suite Allocation</th>
-                <th className="py-3 px-4">Stay Dates</th>
-                <th className="py-3 px-4">Folio Total</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">
+                  <SortableHeader label="Stay Dates" sortKey="checkIn" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                </th>
+                <th className="py-3 px-4">
+                  <SortableHeader label="Folio Total" sortKey="totalAmount" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                </th>
+                <th className="py-3 px-4">
+                  <SortableHeader label="Status" sortKey="status" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                </th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border dark:divide-[#1A1D21] text-foreground dark:text-zinc-300">
-              {filteredBookings.length === 0 ? (
+              {paginatedItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-16 text-center text-muted-foreground dark:text-zinc-500 font-mono italic">
                     No reservations found matching the active criteria.
                   </td>
                 </tr>
               ) : (
-                filteredBookings.map((b) => {
+                paginatedItems.map((b) => {
                   const guest = b.guest || b.user
                   const room = b.roomAssignments?.[0]?.room || b.room
                   const nights = b.checkIn && b.checkOut
@@ -235,6 +272,13 @@ export default function AdminBookingsPage() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={sortedItems.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Booking Dossier Popup */}
