@@ -99,7 +99,7 @@ test.describe('CRS Cluster Availability Search & Cross-Selling (Feature 1.1)', (
 
     // Create active room assignments for all rooms in CCH
     const assignments = await prisma.roomAssignment.createMany({
-      data: cchRooms.map((room) => ({
+      data: cchRooms.map((room: any) => ({
         roomId: room.id,
         bookingId: tempBooking.id,
         startDate: checkIn,

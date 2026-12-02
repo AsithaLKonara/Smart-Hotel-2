@@ -20,7 +20,9 @@ import {
   ShieldCheck, 
   Sparkles,
   KeyRound,
-  Filter
+  Filter,
+  Award,
+  RefreshCw
 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
@@ -40,10 +42,19 @@ export default function StaffDirectoryPage() {
   const queryClient = useQueryClient()
   const { activePropertyId } = useProperty()
   
-  const [activeTab, setActiveTab] = useState<'DIRECTORY' | 'PERMISSIONS'>('DIRECTORY')
+  const [activeTab, setActiveTab] = useState<'DIRECTORY' | 'PERMISSIONS' | 'COMPLIANCE'>('DIRECTORY')
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('ALL')
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [certForm, setCertForm] = useState({
+    employeeId: '',
+    certificationType: 'FOOD_HYGIENE_HACCP',
+    certificationName: '',
+    issuingAuthority: 'Statutory Safety Board',
+    licenseNumber: '',
+    issueDate: new Date().toISOString().split('T')[0],
+    expiryDate: new Date(Date.now() + 365 * 86400000).toISOString().split('T')[0],
+  })
 
   // New staff form state
   const [formData, setFormData] = useState({
@@ -75,6 +86,48 @@ export default function StaffDirectoryPage() {
       if (!res.ok) throw new Error('Failed to fetch roles')
       return res.json()
     }
+  })
+
+  // 2b. Fetch HR Employees & Compliance Matrix
+  const { data: hrEmployees = [] } = useQuery({
+    queryKey: ['hr-employees-list', activePropertyId],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/hr/employees', {
+        headers: { 'x-property-id': activePropertyId || '' },
+      })
+      return res.ok ? res.json() : []
+    },
+    enabled: activeTab === 'COMPLIANCE',
+  })
+
+  const { data: complianceMatrix, refetch: refetchCompliance } = useQuery({
+    queryKey: ['hr-compliance-matrix', activePropertyId],
+    queryFn: async () => {
+      const q = activePropertyId && activePropertyId !== 'all' ? `?propertyId=${activePropertyId}` : ''
+      const res = await fetch(`/api/admin/hr/compliance-certifications${q}`)
+      if (!res.ok) throw new Error('Failed to load compliance matrix')
+      return res.json()
+    },
+    enabled: activeTab === 'COMPLIANCE',
+  })
+
+  const recordCertMutation = useMutation({
+    mutationFn: async (payload: any) => {
+      const res = await fetch('/api/admin/hr/compliance-certifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'RECORD', ...payload }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.details || data.error || 'Failed to record certification')
+      return data
+    },
+    onSuccess: () => {
+      toast.success('Compliance certification recorded')
+      setCertForm((f) => ({ ...f, certificationName: '', licenseNumber: '' }))
+      refetchCompliance()
+    },
+    onError: (err: any) => toast.error(err.message),
   })
 
   // 3. Create Staff Mutation
@@ -182,6 +235,16 @@ export default function StaffDirectoryPage() {
             }`}
           >
             <Shield className="w-3.5 h-3.5" /> Role Permissions Matrix
+          </button>
+          <button
+            onClick={() => setActiveTab('COMPLIANCE')}
+            className={`text-xs font-mono uppercase tracking-wider px-3.5 py-2 rounded-lg transition-all flex items-center gap-2 ${
+              activeTab === 'COMPLIANCE'
+                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                : 'bg-muted dark:bg-[#181A1D] hover:bg-muted/80 dark:hover:bg-[#20242A] border border-border dark:border-[#2B3037] text-foreground dark:text-zinc-300'
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" /> Compliance Certifications
           </button>
         </div>
 
@@ -377,6 +440,116 @@ export default function StaffDirectoryPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* View 3: Compliance Certifications */}
+        {activeTab === 'COMPLIANCE' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+              <CardContent className="p-5 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-wider font-semibold">Record Staff Certification</h3>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    recordCertMutation.mutate(certForm)
+                  }}
+                  className="space-y-3"
+                >
+                  <select
+                    required
+                    value={certForm.employeeId}
+                    onChange={(e) => setCertForm((f) => ({ ...f, employeeId: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  >
+                    <option value="">Select employee...</option>
+                    {hrEmployees.map((emp: any) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.firstName} {emp.lastName} ({emp.department})
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={certForm.certificationType}
+                    onChange={(e) => setCertForm((f) => ({ ...f, certificationType: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  >
+                    <option value="FOOD_HYGIENE_HACCP">FOOD_HYGIENE_HACCP</option>
+                    <option value="FIRE_SAFETY_FIRST_AID">FIRE_SAFETY_FIRST_AID</option>
+                    <option value="LIFEGUARD_WATER_SAFETY">LIFEGUARD_WATER_SAFETY</option>
+                    <option value="CHEMICAL_COSHH">CHEMICAL_COSHH</option>
+                    <option value="SECURITY_SIA">SECURITY_SIA</option>
+                    <option value="ALCOHOL_PERSONAL_LICENSE">ALCOHOL_PERSONAL_LICENSE</option>
+                    <option value="BRAND_SERVICE_STANDARDS">BRAND_SERVICE_STANDARDS</option>
+                  </select>
+                  <input
+                    required
+                    placeholder="Certification Name (e.g. Level 3 HACCP)"
+                    value={certForm.certificationName}
+                    onChange={(e) => setCertForm((f) => ({ ...f, certificationName: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                  <input
+                    required
+                    placeholder="License / Certificate #"
+                    value={certForm.licenseNumber}
+                    onChange={(e) => setCertForm((f) => ({ ...f, licenseNumber: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="date"
+                      required
+                      value={certForm.issueDate}
+                      onChange={(e) => setCertForm((f) => ({ ...f, issueDate: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2 py-2 text-xs font-mono"
+                    />
+                    <input
+                      type="date"
+                      required
+                      value={certForm.expiryDate}
+                      onChange={(e) => setCertForm((f) => ({ ...f, expiryDate: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2 py-2 text-xs font-mono"
+                    />
+                  </div>
+                  <Button type="submit" disabled={recordCertMutation.isPending} className="w-full font-mono text-xs">
+                    {recordCertMutation.isPending ? 'Recording...' : 'Record Certification'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            <div className="lg:col-span-2 space-y-4">
+              <div className="flex items-center justify-between bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl p-4 text-xs font-mono">
+                <span>Chain Compliance Overview</span>
+                <Button size="sm" variant="outline" onClick={() => refetchCompliance()} className="h-7 text-xs font-mono">
+                  <RefreshCw className="w-3 h-3 mr-1" /> Refresh Audit Matrix
+                </Button>
+              </div>
+              <div className="space-y-3">
+                {(complianceMatrix?.propertyScores || []).length === 0 ? (
+                  <div className="p-10 text-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl text-xs font-mono text-muted-foreground">
+                    No property compliance records yet. Record a staff certification to begin tracking.
+                  </div>
+                ) : (
+                  (complianceMatrix?.propertyScores || []).map((ps: any) => (
+                    <Card key={ps.propertyId} className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+                      <CardContent className="p-4 flex items-center justify-between text-xs font-mono">
+                        <div>
+                          <p className="font-bold text-sm">{ps.propertyName} ({ps.propertyCode})</p>
+                          <p className="text-muted-foreground mt-0.5">
+                            Valid: {ps.validCount} • Expiring: {ps.expiringSoonCount} • Expired: {ps.expiredCount}
+                          </p>
+                        </div>
+                        <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                          {ps.compliancePercentage}%
+                        </span>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         )}

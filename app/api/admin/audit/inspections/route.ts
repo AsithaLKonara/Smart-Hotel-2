@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
         actorUserId: session?.user?.id
       })
 
-      return NextResponse.json({ success: true, ...resolved })
+      return NextResponse.json({ ...resolved, success: true })
     }
 
     return NextResponse.json({ error: `Unsupported action [${action}]` }, { status: 400 })

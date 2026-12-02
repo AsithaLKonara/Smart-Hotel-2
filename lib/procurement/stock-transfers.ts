@@ -115,7 +115,7 @@ export async function createStockTransferOrder(input: CreateSTOInput) {
     select: { id: true, name: true, sku: true, unit: true }
   })
 
-  const itemMap = new Map(dbItems.map((i) => [i.id, i]))
+  const itemMap = new Map<string, any>(dbItems.map((i: any) => [i.id, i]))
 
   const enrichedItems = items.map((item) => {
     const meta = itemMap.get(item.itemId)
@@ -232,7 +232,7 @@ export async function dispatchStockTransferOrder(input: DispatchSTOInput) {
   })
 
   // Prisma Transaction: Decrement stock at source property & record movements
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     for (const item of updatedItems) {
       if (item.dispatchedQuantity <= 0) continue
 
@@ -344,7 +344,7 @@ export async function receiveStockTransferOrder(input: ReceiveSTOInput) {
   })
 
   // Prisma Transaction: Increment destination property stock and record movements
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     for (const item of finalizedItems) {
       if (item.receivedQuantity > 0) {
         // Upsert destination stock
@@ -461,7 +461,7 @@ export async function listStockTransferOrders(filter?: { propertyId?: string; st
     orderBy: { createdAt: 'desc' }
   })
 
-  let list = logs.map((log) => ({
+  let list = logs.map((log: any) => ({
     id: log.id,
     ...(log.details as any)
   })) as StockTransferOrder[]

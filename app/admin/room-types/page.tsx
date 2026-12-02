@@ -191,31 +191,31 @@ export default function AdminRoomTypesPage() {
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 mt-4">
         <div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">Room Types</h1>
-          <p className="text-slate-400 mt-1">Manage global configurations and pricing for room classes.</p>
+          <h1 className="text-3xl font-bold text-foreground dark:text-white tracking-tight">Room Types</h1>
+          <p className="text-muted-foreground dark:text-slate-400 mt-1">Manage global configurations and pricing for room classes.</p>
         </div>
-        <Button onClick={() => openModal()} className="bg-primary hover:bg-primary/90 text-black font-semibold">
+        <Button onClick={() => openModal()} className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
           <Plus className="mr-2 h-4 w-4" /> Add Room Type
         </Button>
       </div>
 
-      <Card className="bg-[#0f0f13] border-white/5 shadow-2xl mb-6">
-        <div className="p-4 border-b border-white/5 flex flex-col sm:flex-row gap-4 bg-white/[0.02]">
+      <Card className="bg-card dark:bg-[#121417] border-border dark:border-[#1E2227] shadow-sm dark:shadow-2xl mb-6">
+        <div className="p-4 border-b border-border dark:border-[#1E2227] flex flex-col sm:flex-row gap-4 bg-muted/30 dark:bg-[#141619]">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-slate-400" />
             <input
               type="text"
               placeholder="Search room types..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-sm"
+              className="w-full pl-9 pr-4 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all text-sm"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-400 uppercase bg-black/40 border-b border-white/5">
+            <thead className="text-xs text-muted-foreground dark:text-slate-400 uppercase bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227]">
               <tr>
                 <th className="px-6 py-4 font-medium">Name</th>
                 <th className="px-6 py-4 font-medium">Base Rate</th>
@@ -224,9 +224,9 @@ export default function AdminRoomTypesPage() {
                 <th className="px-6 py-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-border dark:divide-[#1E2227]">
               {filteredTypes.map((type) => (
-                <tr key={type.id} className="hover:bg-white/[0.02] transition-colors">
+                <tr key={type.id} className="hover:bg-muted/30 dark:hover:bg-[#16181B] transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 flex-shrink-0">
@@ -237,26 +237,26 @@ export default function AdminRoomTypesPage() {
                         )}
                       </div>
                       <div>
-                        <div className="font-semibold text-slate-200">{type.name}</div>
-                        <div className="text-xs text-slate-500 truncate max-w-[200px]">{type.description}</div>
+                        <div className="font-semibold text-foreground dark:text-slate-200">{type.name}</div>
+                        <div className="text-xs text-muted-foreground dark:text-slate-500 truncate max-w-[200px]">{type.description}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-emerald-400 font-medium">
+                  <td className="px-6 py-4 text-emerald-600 dark:text-emerald-400 font-medium">
                     {formatPrice(type.baseRate)}
                   </td>
-                  <td className="px-6 py-4 text-slate-300">
+                  <td className="px-6 py-4 text-foreground/80 dark:text-slate-300">
                     {type.capacity} Guests
                   </td>
-                  <td className="px-6 py-4 text-slate-300">
-                    <Badge variant="outline" className="border-white/10 bg-white/5">{type._count?.rooms || 0} Rooms</Badge>
+                  <td className="px-6 py-4 text-foreground/80 dark:text-slate-300">
+                    <Badge variant="outline" className="border-border dark:border-[#2B3037] bg-muted/30 dark:bg-[#181A1D]">{type._count?.rooms || 0} Rooms</Badge>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => openModal(type)} className="h-8 w-8 text-slate-400 hover:text-white hover:bg-white/10">
+                      <Button variant="ghost" size="icon" onClick={() => openModal(type)} className="h-8 w-8 text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-white hover:bg-muted dark:hover:bg-white/10">
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(type.id)} className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10">
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(type.id)} className="h-8 w-8 text-rose-500 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-500/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -265,7 +265,7 @@ export default function AdminRoomTypesPage() {
               ))}
               {filteredTypes.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground dark:text-slate-500">
                     <div className="flex flex-col items-center justify-center">
                       <Info className="h-8 w-8 mb-2 opacity-50" />
                       <p>No room types found.</p>
@@ -281,12 +281,12 @@ export default function AdminRoomTypesPage() {
       <Modal open={showModal} onClose={() => setShowModal(false)} title={editingType ? 'Edit Room Type' : 'Add Room Type'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 block">Name</label>
+            <label className="text-xs font-medium text-muted-foreground dark:text-slate-400 uppercase tracking-wider mb-1.5 block">Name</label>
             <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
               required
               placeholder="e.g. Deluxe Suite"
             />
@@ -294,56 +294,56 @@ export default function AdminRoomTypesPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 block">Base Rate ($)</label>
+              <label className="text-xs font-medium text-muted-foreground dark:text-slate-400 uppercase tracking-wider mb-1.5 block">Base Rate ($)</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 value={formData.baseRate}
                 onChange={(e) => setFormData({ ...formData, baseRate: e.target.value })}
-                className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
                 required
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 block">Capacity</label>
+              <label className="text-xs font-medium text-muted-foreground dark:text-slate-400 uppercase tracking-wider mb-1.5 block">Capacity</label>
               <input
                 type="number"
                 min="1"
                 value={formData.capacity}
                 onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-                className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 block">Description</label>
+            <label className="text-xs font-medium text-muted-foreground dark:text-slate-400 uppercase tracking-wider mb-1.5 block">Description</label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm h-20 resize-none"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm h-20 resize-none"
               placeholder="Room type description..."
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 block">Amenities (comma separated)</label>
+            <label className="text-xs font-medium text-muted-foreground dark:text-slate-400 uppercase tracking-wider mb-1.5 block">Amenities (comma separated)</label>
             <input
               type="text"
               value={formData.amenities}
               onChange={(e) => setFormData({ ...formData, amenities: e.target.value })}
-              className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-primary/50 text-sm"
               placeholder="WiFi, TV, Minibar..."
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-white/5 mt-6">
-            <Button type="button" variant="ghost" onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white hover:bg-white/5">
+          <div className="flex justify-end gap-3 pt-4 border-t border-border dark:border-[#1E2227] mt-6">
+            <Button type="button" variant="ghost" onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-white hover:bg-muted dark:hover:bg-white/5">
               Cancel
             </Button>
-            <Button type="submit" disabled={saving} className="bg-primary hover:bg-primary/90 text-black font-semibold min-w-[100px]">
+            <Button type="submit" disabled={saving} className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold min-w-[100px]">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : (editingType ? 'Update' : 'Create')}
             </Button>
           </div>

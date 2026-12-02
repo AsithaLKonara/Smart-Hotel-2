@@ -242,7 +242,7 @@ export async function getChainPropertyQARankings(): Promise<PropertyQARanking[]>
     }
   }
 
-  const rankings: PropertyQARanking[] = properties.map((prop) => {
+  const rankings: PropertyQARanking[] = properties.map((prop: any) => {
     const audit = latestAuditMap.get(prop.id)
     if (audit) {
       const pendingCaps = (audit.correctiveActions || []).filter((a: any) => a.status === 'PENDING').length
@@ -284,7 +284,7 @@ export async function getPropertyAuditHistory(propertyId: string): Promise<Brand
     orderBy: { createdAt: 'desc' }
   })
 
-  return logs.map((log) => ({
+  return logs.map((log: any) => ({
     id: log.id,
     ...(log.details as any)
   }))

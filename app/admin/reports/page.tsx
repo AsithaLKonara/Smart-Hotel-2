@@ -40,62 +40,62 @@ export default function ReportsDashboard() {
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in zoom-in-95 duration-500">
       
-      <div className="flex justify-between items-end border-b pb-4">
+      <div className="flex justify-between items-end border-b border-border dark:border-[#1E2227] pb-4">
         <div>
-          <h1 className="text-3xl font-serif text-slate-900 tracking-tight flex items-center">
+          <h1 className="text-3xl font-serif text-foreground dark:text-white tracking-tight flex items-center">
             <BarChart3 className="w-8 h-8 mr-3 text-primary" /> Executive Dashboard
           </h1>
-          <p className="text-slate-500 mt-2 flex items-center">
-            <Calendar className="w-4 h-4 mr-2" /> Business Date: <span className="font-mono ml-2 text-slate-700">{new Date(kpis?.businessDate).toLocaleDateString()}</span>
+          <p className="text-muted-foreground dark:text-zinc-400 mt-2 flex items-center">
+            <Calendar className="w-4 h-4 mr-2" /> Business Date: <span className="font-mono ml-2 text-foreground dark:text-zinc-200">{new Date(kpis?.businessDate).toLocaleDateString()}</span>
           </p>
         </div>
       </div>
 
       {/* BIG 3 KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="bg-gradient-to-br from-indigo-50 to-white border-indigo-100 shadow-sm">
+        <Card className="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/40 dark:to-[#121417] border-indigo-100 dark:border-indigo-500/20 shadow-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-indigo-900 flex items-center text-sm font-semibold uppercase tracking-wider">
-              <TrendingUp className="w-4 h-4 mr-2 text-indigo-600" /> RevPAR
+            <CardTitle className="text-indigo-900 dark:text-indigo-300 flex items-center text-sm font-semibold uppercase tracking-wider">
+              <TrendingUp className="w-4 h-4 mr-2 text-indigo-600 dark:text-indigo-400" /> RevPAR
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono text-indigo-950">
+            <div className="text-4xl font-bold font-mono text-indigo-950 dark:text-white">
               ${(kpis?.revpar || 0).toFixed(2)}
             </div>
-            <p className="text-xs text-indigo-600/70 mt-2 font-medium">Revenue Per Available Room</p>
+            <p className="text-xs text-indigo-600/70 dark:text-indigo-300/70 mt-2 font-medium">Revenue Per Available Room</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-emerald-50 to-white border-emerald-100 shadow-sm">
+        <Card className="bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-[#121417] border-emerald-100 dark:border-emerald-500/20 shadow-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-emerald-900 flex items-center text-sm font-semibold uppercase tracking-wider">
-              <Activity className="w-4 h-4 mr-2 text-emerald-600" /> ADR
+            <CardTitle className="text-emerald-900 dark:text-emerald-300 flex items-center text-sm font-semibold uppercase tracking-wider">
+              <Activity className="w-4 h-4 mr-2 text-emerald-600 dark:text-emerald-400" /> ADR
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono text-emerald-950">
+            <div className="text-4xl font-bold font-mono text-emerald-950 dark:text-white">
               ${(kpis?.adr || 0).toFixed(2)}
             </div>
-            <p className="text-xs text-emerald-600/70 mt-2 font-medium">Average Daily Rate</p>
+            <p className="text-xs text-emerald-600/70 dark:text-emerald-300/70 mt-2 font-medium">Average Daily Rate</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-white border-blue-100 shadow-sm">
+        <Card className="bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/40 dark:to-[#121417] border-blue-100 dark:border-blue-500/20 shadow-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-blue-900 flex items-center text-sm font-semibold uppercase tracking-wider">
-              <Building className="w-4 h-4 mr-2 text-blue-600" /> Occupancy
+            <CardTitle className="text-blue-900 dark:text-blue-300 flex items-center text-sm font-semibold uppercase tracking-wider">
+              <Building className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-400" /> Occupancy
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono text-blue-950">
+            <div className="text-4xl font-bold font-mono text-blue-950 dark:text-white">
               {(kpis?.occupancyRate || 0).toFixed(1)}%
             </div>
-            <p className="text-xs text-blue-600/70 mt-2 font-medium">
+            <p className="text-xs text-blue-600/70 dark:text-blue-300/70 mt-2 font-medium">
               {kpis?.roomsOccupied} of {kpis?.totalRooms} Rooms Occupied
             </p>
             {/* Visual Progress Bar */}
-            <div className="w-full h-2 bg-blue-100 rounded-full mt-3 overflow-hidden">
+            <div className="w-full h-2 bg-blue-100 dark:bg-blue-950 rounded-full mt-3 overflow-hidden">
               <div 
                 className="h-full bg-blue-500 transition-all duration-1000" 
                 style={{ width: `${Math.min(100, kpis?.occupancyRate || 0)}%` }} 
@@ -108,49 +108,49 @@ export default function ReportsDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Operations Card */}
-        <Card className="shadow-sm">
-          <CardHeader className="border-b bg-slate-50/50">
-            <CardTitle className="text-lg flex items-center">
-              Today's Operations
+        <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] shadow-sm">
+          <CardHeader className="border-b border-border dark:border-[#1E2227] bg-muted/40 dark:bg-[#141619]">
+            <CardTitle className="text-lg flex items-center text-foreground dark:text-white">
+              Today&apos;s Operations
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6 grid grid-cols-2 gap-4 text-center">
-            <div className="p-4 rounded-xl border bg-emerald-50/50 border-emerald-100">
-              <div className="flex justify-center mb-2 text-emerald-600"><LogIn className="w-6 h-6" /></div>
-              <div className="text-3xl font-bold text-emerald-900">{kpis?.operations?.arrivals || 0}</div>
-              <div className="text-xs text-emerald-700 uppercase font-semibold mt-1">Arrivals</div>
+            <div className="p-4 rounded-xl border bg-emerald-50/50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20">
+              <div className="flex justify-center mb-2 text-emerald-600 dark:text-emerald-400"><LogIn className="w-6 h-6" /></div>
+              <div className="text-3xl font-bold text-emerald-900 dark:text-emerald-300">{kpis?.operations?.arrivals || 0}</div>
+              <div className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold mt-1">Arrivals</div>
             </div>
-            <div className="p-4 rounded-xl border bg-amber-50/50 border-amber-100">
-              <div className="flex justify-center mb-2 text-amber-600"><LogOut className="w-6 h-6" /></div>
-              <div className="text-3xl font-bold text-amber-900">{kpis?.operations?.departures || 0}</div>
-              <div className="text-xs text-amber-700 uppercase font-semibold mt-1">Departures</div>
+            <div className="p-4 rounded-xl border bg-amber-50/50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/20">
+              <div className="flex justify-center mb-2 text-amber-600 dark:text-amber-400"><LogOut className="w-6 h-6" /></div>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-300">{kpis?.operations?.departures || 0}</div>
+              <div className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold mt-1">Departures</div>
             </div>
           </CardContent>
         </Card>
 
         {/* Revenue Distribution */}
-        <Card className="shadow-sm">
-          <CardHeader className="border-b bg-slate-50/50">
-            <CardTitle className="text-lg flex items-center justify-between">
+        <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] shadow-sm">
+          <CardHeader className="border-b border-border dark:border-[#1E2227] bg-muted/40 dark:bg-[#141619]">
+            <CardTitle className="text-lg flex items-center justify-between text-foreground dark:text-white">
               <div className="flex items-center">
                 <PieChart className="w-5 h-5 mr-2 text-primary" /> Revenue Distribution
               </div>
-              <span className="text-sm font-normal text-slate-500 bg-white px-3 py-1 rounded-full border shadow-sm">
+              <span className="text-sm font-normal text-muted-foreground dark:text-zinc-300 bg-background dark:bg-[#181A1D] px-3 py-1 rounded-full border border-border dark:border-[#2B3037] shadow-sm">
                 MTD (Month to Date)
               </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6 space-y-5">
             {revenue?.breakdown?.length === 0 ? (
-              <div className="text-center text-slate-500 py-4">No revenue data available for this month yet.</div>
+              <div className="text-center text-muted-foreground dark:text-zinc-400 py-4">No revenue data available for this month yet.</div>
             ) : (
               revenue?.breakdown?.map((item: any, i: number) => (
                 <div key={item.department} className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium text-slate-700 capitalize">{item.department.toLowerCase()}</span>
-                    <span className="font-mono font-bold text-slate-900">${item.amount.toFixed(2)}</span>
+                    <span className="font-medium text-foreground/80 dark:text-zinc-300 capitalize">{item.department.toLowerCase()}</span>
+                    <span className="font-mono font-bold text-foreground dark:text-white">${item.amount.toFixed(2)}</span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-muted dark:bg-[#181A1D] rounded-full overflow-hidden">
                     <div 
                       className={`h-full ${colors[i % colors.length]}`} 
                       style={{ width: `${item.percentage}%` }} 
@@ -160,8 +160,8 @@ export default function ReportsDashboard() {
               ))
             )}
             
-            <div className="mt-6 pt-4 border-t flex justify-between items-center">
-              <span className="font-bold text-slate-800">Total Revenue MTD</span>
+            <div className="mt-6 pt-4 border-t border-border dark:border-[#1E2227] flex justify-between items-center">
+              <span className="font-bold text-foreground dark:text-zinc-200">Total Revenue MTD</span>
               <span className="text-xl font-bold font-mono text-primary">${(revenue?.totalRevenue || 0).toFixed(2)}</span>
             </div>
           </CardContent>

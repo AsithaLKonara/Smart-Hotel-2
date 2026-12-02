@@ -83,19 +83,19 @@ export default function TravelAgentPortal() {
 
   if (!loggedIn) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-6">
-        <Card className="w-full max-w-md bg-[#1a1a1a] border-white/10">
+      <div className="min-h-screen bg-background dark:bg-[#090A0C] flex items-center justify-center p-6">
+        <Card className="w-full max-w-md bg-card dark:bg-[#121417] border-border dark:border-[#1E2227]">
           <CardHeader className="text-center">
             <Plane className="w-12 h-12 text-primary mx-auto mb-4" />
-            <CardTitle className="text-2xl text-white">Travel Agent Portal</CardTitle>
-            <p className="text-white/50 text-sm">Enter your IATA number to book and earn commissions.</p>
+            <CardTitle className="text-2xl text-foreground dark:text-white">Travel Agent Portal</CardTitle>
+            <p className="text-muted-foreground dark:text-white/50 text-sm">Enter your IATA number to book and earn commissions.</p>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Input 
               placeholder="IATA Number" 
               value={iata}
               onChange={(e) => setIata(e.target.value)}
-              className="bg-white/5 border-white/10 text-white"
+              className="bg-background dark:bg-[#181A1D] border-input dark:border-[#2B3037] text-foreground dark:text-white"
             />
             <Button onClick={handleLogin} className="bg-primary text-black font-bold h-12 w-full mt-2">
               Log In

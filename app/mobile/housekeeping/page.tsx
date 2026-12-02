@@ -10,20 +10,20 @@ export default async function MobileHousekeeping() {
 
   // In a real app we would use client components and server actions to mutate state
   return (
-    <div className="min-h-screen bg-[#0c0c0c] text-white">
+    <div className="min-h-screen bg-background dark:bg-[#0c0c0c] text-foreground dark:text-white">
       {/* Mobile App Header */}
-      <div className="bg-brand-purple p-4 flex items-center gap-3 shadow-lg sticky top-0 z-50">
-        <Brush className="w-6 h-6 text-white" />
+      <div className="bg-primary text-primary-foreground p-4 flex items-center gap-3 shadow-lg sticky top-0 z-50">
+        <Brush className="w-6 h-6" />
         <h1 className="text-xl font-bold tracking-tight">Housekeeping</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {rooms.map((room: any) => (
-          <div key={room.id} className="bg-[#1a1a1a] p-4 rounded-2xl shadow-xl border border-white/5 flex flex-col gap-4">
+          <div key={room.id} className="bg-card dark:bg-[#1a1a1a] p-4 rounded-2xl shadow-sm dark:shadow-xl border border-border dark:border-white/5 flex flex-col gap-4">
             <div className="flex justify-between items-start">
               <div>
                 <span className="text-3xl font-black">{room.number}</span>
-                <span className="block text-sm text-white/50">{room.type}</span>
+                <span className="block text-sm text-muted-foreground dark:text-white/50">{room.type}</span>
               </div>
               <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                 room.status === 'CLEAN' ? 'bg-green-500/20 text-green-400' :

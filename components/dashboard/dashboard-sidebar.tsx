@@ -123,6 +123,7 @@ export default function DashboardSidebar() {
       { name: 'Kitchen Orders', href: '/admin/orders', icon: Clock, roles: ['KITCHEN', 'MANAGER', 'SUPER_ADMIN', 'RECEPTIONIST'], group: 'Billing & POS' },
       { name: 'Menu Editor', href: '/admin/menu', icon: UtensilsCrossed, roles: ['MANAGER', 'SUPER_ADMIN'], group: 'Billing & POS' },
       { name: 'Folios & Billing', href: '/admin/accounting/folios', icon: CreditCard, roles: ['RECEPTIONIST', 'MANAGER', 'SUPER_ADMIN'], group: 'Billing & POS' },
+      { name: 'HQ Consolidation', href: '/admin/accounting', icon: CircleDollarSign, roles: ['MANAGER', 'SUPER_ADMIN'], group: 'Billing & POS' },
       { name: 'Night Audit', href: '/admin/accounting/night-audit', icon: Moon, roles: ['MANAGER', 'SUPER_ADMIN'], group: 'Billing & POS' },
 
       // 4. 🎪 EVENTS & BANQUETS

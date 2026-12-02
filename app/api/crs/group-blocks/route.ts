@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       distinct: ['name']
     })
 
-    const contracts = events.map((ev) => {
+    const contracts = events.map((ev: any) => {
       const match = ev.name.match(/\[(.*?)\]\s*(.*)/)
       return {
         contractCode: match ? match[1] : ev.name,

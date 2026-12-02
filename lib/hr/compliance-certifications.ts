@@ -195,7 +195,7 @@ export async function getStaffCertifications(employeeId: string): Promise<StaffC
     orderBy: { createdAt: 'desc' }
   })
 
-  return logs.map((log) => {
+  return logs.map((log: any) => {
     const details = log.details as any
     const { status, daysUntilExpiry } = evaluateComplianceStatus(details.expiryDate)
     return {

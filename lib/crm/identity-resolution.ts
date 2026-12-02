@@ -152,7 +152,7 @@ export async function mergeGuestIntoGoldenRecord(
 
   const now = new Date()
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     // 1. Re-parent all Bookings from secondary to primary
     if (secondary.guestBookings.length > 0) {
       await tx.booking.updateMany({

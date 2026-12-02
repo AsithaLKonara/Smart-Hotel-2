@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     const confirmationCode = `CRO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
 
     // 4. Create reservation, room assignment, folio, and stay event in transaction
-    const booking = await prisma.$transaction(async (tx) => {
+    const booking = await prisma.$transaction(async (tx: any) => {
       const newBooking = await tx.booking.create({
         data: {
           confirmationCode,
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
         propertyCode: property.code,
         checkIn: checkInDate.toISOString(),
         checkOut: checkOutDate.toISOString(),
-        allocatedRoom: targetRoom.number,
+        allocatedRoom: targetRoom!.number,
         totalAmount: booking.totalAmount,
         guestName: guest.name,
         guestEmail: guest.email

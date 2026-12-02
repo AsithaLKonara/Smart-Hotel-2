@@ -63,7 +63,7 @@ test.describe('CRO Central Reservation Office Console (Feature 1.3)', () => {
     expect(booking!.source).toBe('WALK_IN');
     expect(booking!.roomAssignments.length).toBeGreaterThan(0);
     expect(booking!.folios.length).toBeGreaterThan(0);
-    expect(booking!.stayEvents.some((e) => e.type === 'CRO_AGENT_HOLD')).toBe(true);
+    expect(booking!.stayEvents.some((e: any) => e.type === 'CRO_AGENT_HOLD')).toBe(true);
 
     // Clean up
     await prisma.stayEvent.deleteMany({ where: { bookingId: booking!.id } });

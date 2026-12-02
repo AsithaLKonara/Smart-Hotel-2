@@ -81,19 +81,19 @@ export default function CorporatePortal() {
 
   if (!loggedIn) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-6">
-        <Card className="w-full max-w-md bg-[#1a1a1a] border-white/10">
+      <div className="min-h-screen bg-background dark:bg-[#090A0C] flex items-center justify-center p-6">
+        <Card className="w-full max-w-md bg-card dark:bg-[#121417] border-border dark:border-[#1E2227]">
           <CardHeader className="text-center">
             <Building2 className="w-12 h-12 text-primary mx-auto mb-4" />
-            <CardTitle className="text-2xl text-white">Corporate Portal</CardTitle>
-            <p className="text-white/50 text-sm">Log in to access your negotiated B2B rates.</p>
+            <CardTitle className="text-2xl text-foreground dark:text-white">Corporate Portal</CardTitle>
+            <p className="text-muted-foreground dark:text-white/50 text-sm">Log in to access your negotiated B2B rates.</p>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Input 
               placeholder="Corporate ID or Company Name" 
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="bg-white/5 border-white/10 text-white"
+              className="bg-background dark:bg-[#181A1D] border-input dark:border-[#2B3037] text-foreground dark:text-white"
             />
             <Input 
               type="password"

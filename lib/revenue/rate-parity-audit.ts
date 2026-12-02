@@ -118,14 +118,14 @@ export async function auditRateParity(params?: {
 
   for (const [cityKey, cityProps] of Array.from(cityGroups.entries())) {
     const cityName = cityProps[0].city
-    const allRates = cityProps.flatMap((p) =>
-      p.roomTypes.map((rt) => Number(rt.baseRate))
+    const allRates = cityProps.flatMap((p: any) =>
+      p.roomTypes.map((rt: any) => Number(rt.baseRate))
     )
 
     if (allRates.length > 0) {
       const minRate = Math.min(...allRates)
       const maxRate = Math.max(...allRates)
-      const avgRate = Math.round(allRates.reduce((a, b) => a + b, 0) / allRates.length)
+      const avgRate = Math.round(allRates.reduce((a: number, b: number) => a + b, 0) / allRates.length)
       const spreadPercent = minRate > 0 ? Math.round(((maxRate - minRate) / minRate) * 100) : 0
 
       clusterAnalysis.push({
@@ -141,7 +141,7 @@ export async function auditRateParity(params?: {
           id: `PARITY-CANNIBAL-${cityKey}`,
           type: 'REGIONAL_CANNIBALIZATION',
           severity: 'MEDIUM',
-          propertyName: `${cityProps.map((p) => p.code).join(' vs ')}`,
+          propertyName: `${cityProps.map((p: any) => p.code).join(' vs ')}`,
           propertyCode: cityName.toUpperCase().slice(0, 3),
           details: `Sister branches in ${cityName} have an extreme ${spreadPercent}% price divergence ($${minRate} vs $${maxRate})`,
           currentValue: `${spreadPercent}% spread`,

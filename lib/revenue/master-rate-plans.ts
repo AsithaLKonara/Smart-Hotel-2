@@ -77,7 +77,7 @@ export async function createAndCascadeMasterRatePlan(
   const participatingPropertiesSummary: MasterRatePlanSummary['participatingProperties'] = []
 
   // 2. Execute cascade in transaction
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     for (const prop of properties) {
       const samplePlans = []
 
@@ -188,7 +188,7 @@ export async function listMasterRatePlans(): Promise<MasterRatePlanSummary[]> {
         propertyName: property.name,
         propertyCode: property.code,
         roomTypesCount: propPlans.length,
-        sampleRatePlans: propPlans.map((pp) => ({
+        sampleRatePlans: propPlans.map((pp: any) => ({
           roomTypeName: pp.roomType.name,
           baseRate: Number(pp.roomType.baseRate),
           effectiveRate:

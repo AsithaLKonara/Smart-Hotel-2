@@ -140,7 +140,7 @@ export async function transferBookingAcrossProperties(
   // 4. Execute atomic transfer
   const now = new Date()
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     // A. Cancel all active room assignments in previous property
     if (booking.roomAssignments.length > 0) {
       await tx.roomAssignment.updateMany({

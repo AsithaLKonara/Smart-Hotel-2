@@ -122,7 +122,7 @@ test.describe('CRS Multi-Property Group Blocks - Master Contracts (Feature 1.4)'
         where: { name: { startsWith: `[${contractCode}]` } },
         select: { id: true }
       });
-      const eventIds = eventsToDelete.map((e) => e.id);
+      const eventIds = eventsToDelete.map((e: any) => e.id);
 
       await prisma.groupBlock.deleteMany({
         where: { eventId: { in: eventIds } }

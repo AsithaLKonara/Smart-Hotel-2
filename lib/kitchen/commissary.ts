@@ -332,7 +332,7 @@ export async function listCommissaryIndents(filter?: {
     orderBy: { createdAt: 'desc' }
   })
 
-  let list = logs.map((log) => ({
+  let list = logs.map((log: any) => ({
     id: log.id,
     ...(log.details as any)
   })) as CommissaryIndent[]

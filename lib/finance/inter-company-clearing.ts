@@ -179,7 +179,7 @@ export async function getInterCompanyStatement(
     settlementStatus = 'PROPERTY_A_OWES_B'
   }
 
-  const recentTransactions = entries.slice(0, 10).map((e) => ({
+  const recentTransactions = entries.slice(0, 10).map((e: any) => ({
     transactionId: e.transactionId || e.id,
     postingDate: e.postingDate.toISOString().split('T')[0],
     description: e.description,

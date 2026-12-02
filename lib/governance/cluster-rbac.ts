@@ -177,7 +177,7 @@ export async function getUserClusterScope(userId: string): Promise<UserClusterSc
       userName: user.name,
       role: 'SUPER_ADMIN',
       isGlobal: true,
-      authorizedPropertyIds: allProps.map((p) => p.id)
+      authorizedPropertyIds: allProps.map((p: any) => p.id)
     }
   }
 
@@ -242,7 +242,7 @@ export async function listPropertyClusters(): Promise<PropertyCluster[]> {
     orderBy: { createdAt: 'desc' }
   })
 
-  return logs.map((log) => ({
+  return logs.map((log: any) => ({
     id: log.id,
     ...(log.details as any)
   }))

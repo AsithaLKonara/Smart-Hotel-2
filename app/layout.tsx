@@ -97,7 +97,7 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#f59e0b" },
     { media: "(prefers-color-scheme: dark)", color: "#d97706" },
   ],
-  colorScheme: "light",
+  colorScheme: "dark light",
 }
 
 export default function RootLayout({

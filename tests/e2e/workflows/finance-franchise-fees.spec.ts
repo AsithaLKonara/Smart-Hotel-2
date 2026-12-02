@@ -74,8 +74,8 @@ test.describe('HQ Royalty & Brand Management Fee Automation (Feature 3.3)', () =
       });
       expect(entries.length).toBe(2);
 
-      const debitEntry = entries.find((e) => e.debit > 0);
-      const creditEntry = entries.find((e) => e.credit > 0);
+      const debitEntry = entries.find((e: any) => e.debit > 0);
+      const creditEntry = entries.find((e: any) => e.credit > 0);
       expect(debitEntry).toBeDefined();
       expect(creditEntry).toBeDefined();
 

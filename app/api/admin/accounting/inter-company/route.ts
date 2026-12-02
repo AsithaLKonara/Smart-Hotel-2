@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
       propertyBId = activeProps[1].id
     }
 
-    const statement = await getInterCompanyStatement(propertyAId, propertyBId)
+    const statement = await getInterCompanyStatement(propertyAId!, propertyBId!)
 
     return NextResponse.json({
       success: true,

@@ -12,7 +12,7 @@ function GuestLayoutContent({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebar()
 
   return (
-    <div className="min-h-screen bg-[#0c0c0c]">
+    <div className="min-h-screen bg-background dark:bg-[#090A0C] text-foreground dark:text-zinc-100">
       <DashboardSidebar />
       <main className={cn(
         "transition-all duration-300 pt-16 lg:pt-0 min-h-screen",

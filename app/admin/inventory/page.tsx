@@ -91,12 +91,22 @@ export default function UnifiedInventoryPage() {
 
 function UnifiedInventoryContent() {
   const { data: session, status: authStatus } = useSession()
-  const { activePropertyId } = useProperty()
+  const { activePropertyId, properties } = useProperty()
   const confirm = useLuxuryConfirm()
   const searchParams = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'orders' ? 'ORDERS' : 'STOCK'
+  const initialTab = searchParams.get('tab') === 'orders' ? 'ORDERS' : searchParams.get('tab') === 'transfers' ? 'TRANSFERS' : 'STOCK'
 
-  const [activeTab, setActiveTab] = useState<'STOCK' | 'ORDERS'>(initialTab)
+  const [activeTab, setActiveTab] = useState<'STOCK' | 'ORDERS' | 'TRANSFERS'>(initialTab)
+  const [transfers, setTransfers] = useState<any[]>([])
+  const [loadingTransfers, setLoadingTransfers] = useState(false)
+  const [stoForm, setStoForm] = useState({
+    sourcePropertyId: '',
+    destinationPropertyId: '',
+    itemId: '',
+    requestedQuantity: '10',
+    priority: 'NORMAL',
+    notes: '',
+  })
 
   // =====================
   // STOCK TAB STATE
@@ -446,6 +456,70 @@ function UnifiedInventoryContent() {
     0
   )
 
+  const fetchStockTransfers = async () => {
+    setLoadingTransfers(true)
+    try {
+      const res = await fetch('/api/admin/procurement/stock-transfers')
+      if (res.ok) {
+        const data = await res.json()
+        setTransfers(data.transferOrders || [])
+      }
+    } finally {
+      setLoadingTransfers(false)
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'TRANSFERS') fetchStockTransfers()
+  }, [activeTab])
+
+  const handleCreateSto = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await fetch('/api/admin/procurement/stock-transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'CREATE',
+          sourcePropertyId: stoForm.sourcePropertyId,
+          destinationPropertyId: stoForm.destinationPropertyId,
+          priority: stoForm.priority,
+          notes: stoForm.notes,
+          items: [{ itemId: stoForm.itemId, requestedQuantity: Number(stoForm.requestedQuantity) }],
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.details || data.error || 'Failed to create STO')
+      toast.success('Stock Transfer Order created')
+      fetchStockTransfers()
+    } catch (err: any) {
+      toast.error(err.message || 'STO creation failed')
+    }
+  }
+
+  const handleStoAction = async (sto: any, action: 'APPROVE' | 'DISPATCH' | 'RECEIVE') => {
+    try {
+      const payload: any = { action, stoId: sto.id }
+      if (action === 'RECEIVE') {
+        payload.itemsReceived = (sto.items || []).map((it: any) => ({
+          itemId: it.itemId,
+          receivedQuantity: it.dispatchedQuantity ?? it.requestedQuantity,
+        }))
+      }
+      const res = await fetch('/api/admin/procurement/stock-transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.details || data.error || `Failed to ${action.toLowerCase()} STO`)
+      toast.success(`Transfer order ${action.toLowerCase()}d`)
+      fetchStockTransfers()
+    } catch (err: any) {
+      toast.error(err.message || 'STO update failed')
+    }
+  }
+
   return (
     <AdminPageShell
       title="Master Inventory & Procurement"
@@ -521,6 +595,17 @@ function UnifiedInventoryContent() {
                   {stats.pendingPos}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => setActiveTab('TRANSFERS')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'TRANSFERS'
+                  ? 'bg-card dark:bg-[#181A1D] text-foreground dark:text-white border border-border dark:border-[#2B3037] shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-[#131518]'
+              }`}
+            >
+              <Truck className="w-4 h-4" />
+              Inter-Property Transfers ({transfers.length})
             </button>
           </div>
 
@@ -840,6 +925,146 @@ function UnifiedInventoryContent() {
               </div>
             )}
 
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 3: INTER-PROPERTY STOCK TRANSFERS (STO)               */}
+        {/* ========================================================= */}
+        {activeTab === 'TRANSFERS' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl shadow-none">
+              <CardContent className="p-5 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-wider font-semibold">Create Stock Transfer (STO)</h3>
+                <form onSubmit={handleCreateSto} className="space-y-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-muted-foreground mb-1">Source Property</label>
+                    <select
+                      required
+                      value={stoForm.sourcePropertyId}
+                      onChange={(e) => setStoForm((s) => ({ ...s, sourcePropertyId: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                    >
+                      <option value="">Select source...</option>
+                      {properties.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-muted-foreground mb-1">Destination Property</label>
+                    <select
+                      required
+                      value={stoForm.destinationPropertyId}
+                      onChange={(e) => setStoForm((s) => ({ ...s, destinationPropertyId: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                    >
+                      <option value="">Select destination...</option>
+                      {properties.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-muted-foreground mb-1">Inventory Item</label>
+                    <select
+                      required
+                      value={stoForm.itemId}
+                      onChange={(e) => setStoForm((s) => ({ ...s, itemId: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                    >
+                      <option value="">Select item...</option>
+                      {items.map((it) => (
+                        <option key={it.id} value={it.id}>{it.name} ({it.quantity} {it.unit})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={stoForm.requestedQuantity}
+                      onChange={(e) => setStoForm((s) => ({ ...s, requestedQuantity: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                    />
+                    <select
+                      value={stoForm.priority}
+                      onChange={(e) => setStoForm((s) => ({ ...s, priority: e.target.value }))}
+                      className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                    >
+                      <option value="NORMAL">NORMAL</option>
+                      <option value="URGENT">URGENT</option>
+                      <option value="EMERGENCY">EMERGENCY</option>
+                    </select>
+                  </div>
+                  <input
+                    placeholder="Transfer notes..."
+                    value={stoForm.notes}
+                    onChange={(e) => setStoForm((s) => ({ ...s, notes: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                  <Button type="submit" className="w-full font-mono text-xs">Request Stock Transfer</Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            <div className="lg:col-span-2 bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl overflow-hidden">
+              {loadingTransfers ? (
+                <div className="py-16 flex justify-center"><PremiumSpinner /></div>
+              ) : (
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/40 dark:bg-[#141619] border-b border-border dark:border-[#1E2227] font-mono uppercase text-muted-foreground">
+                    <tr>
+                      <th className="p-4">STO #</th>
+                      <th className="p-4">Route</th>
+                      <th className="p-4">Items</th>
+                      <th className="p-4">Status</th>
+                      <th className="p-4 text-right">Workflow</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border dark:divide-[#1E2227]">
+                    {transfers.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="p-10 text-center font-mono text-muted-foreground">
+                          No inter-property stock transfer orders recorded.
+                        </td>
+                      </tr>
+                    ) : (
+                      transfers.map((sto) => (
+                        <tr key={sto.id}>
+                          <td className="p-4 font-mono font-bold">{sto.transferNumber}</td>
+                          <td className="p-4 font-mono">
+                            {sto.sourceProperty?.code || sto.sourcePropertyId} → {sto.destinationProperty?.code || sto.destinationPropertyId}
+                          </td>
+                          <td className="p-4 font-mono">
+                            {(sto.items || []).map((i: any) => `${i.itemName || i.itemId} (${i.requestedQuantity})`).join(', ')}
+                          </td>
+                          <td className="p-4 font-mono">{sto.status}</td>
+                          <td className="p-4 text-right space-x-2">
+                            {sto.status === 'REQUESTED' && (
+                              <Button size="sm" variant="outline" onClick={() => handleStoAction(sto, 'APPROVE')} className="h-7 text-xs font-mono">
+                                Approve
+                              </Button>
+                            )}
+                            {sto.status === 'APPROVED' && (
+                              <Button size="sm" variant="outline" onClick={() => handleStoAction(sto, 'DISPATCH')} className="h-7 text-xs font-mono">
+                                Dispatch
+                              </Button>
+                            )}
+                            {sto.status === 'DISPATCHED' && (
+                              <Button size="sm" onClick={() => handleStoAction(sto, 'RECEIVE')} className="h-7 text-xs font-mono">
+                                Receive
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
+            </div>
           </div>
         )}
 

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions)
     const userRole = (session?.user as any)?.roleName || (session?.user as any)?.role
 
-    const allowedRoles = ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST']
+    const allowedRoles = ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'KITCHEN']
     if (session && !allowedRoles.includes(userRole)) {
       return NextResponse.json(
         { error: 'Forbidden', message: `Role [${userRole}] cannot access commissary operations` },
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions)
     const userRole = (session?.user as any)?.roleName || (session?.user as any)?.role
 
-    const allowedRoles = ['SUPER_ADMIN', 'MANAGER']
+    const allowedRoles = ['SUPER_ADMIN', 'MANAGER', 'KITCHEN']
     if (session && !allowedRoles.includes(userRole)) {
       return NextResponse.json(
         { error: 'Forbidden', message: `Role [${userRole}] cannot modify commissary indents` },

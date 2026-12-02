@@ -9,7 +9,12 @@ import {
   Plus,
   Settings2,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
+  Globe,
+  ShieldCheck,
+  Layers,
+  CheckCircle2,
+  RefreshCw
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -21,7 +26,17 @@ import { AdminPageShell } from '@/components/dashboard/admin/admin-page-shell'
 
 export default function PricingOperations() {
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState<"RATE_PLANS" | "CALENDAR">("RATE_PLANS")
+  const [activeTab, setActiveTab] = useState<'RATE_PLANS' | 'CALENDAR' | 'MASTER_PLANS' | 'PARITY_AUDIT' | 'CLUSTER_YIELD'>('RATE_PLANS')
+  const [parityCity, setParityCity] = useState('')
+  const [masterPlanForm, setMasterPlanForm] = useState({ name: '', code: '', baseMultiplier: '1.0', cancelPolicy: 'FLEXIBLE' })
+  const [clusterYieldForm, setClusterYieldForm] = useState({
+    name: '',
+    clusterCity: '',
+    startDate: format(new Date(), 'yyyy-MM-dd'),
+    endDate: format(addDays(new Date(), 14), 'yyyy-MM-dd'),
+    adjustmentType: 'PERCENTAGE',
+    adjustmentValue: '15',
+  })
 
   // Fetch Room Types (for contexts)
   const { data: roomTypesData } = useQuery({
@@ -86,6 +101,91 @@ export default function PricingOperations() {
     }
   })
 
+  // Master Rate Plans
+  const { data: masterPlansData } = useQuery({
+    queryKey: ['master-rate-plans'],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/rates/master-plans')
+      const data = await res.json()
+      return data.masterRatePlans || []
+    },
+    enabled: activeTab === 'MASTER_PLANS',
+  })
+
+  const createMasterPlan = useMutation({
+    mutationFn: async (payload: any) => {
+      const res = await fetch('/api/admin/rates/master-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || data.error || 'Failed to cascade master rate plan')
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['master-rate-plans'] })
+      setMasterPlanForm({ name: '', code: '', baseMultiplier: '1.0', cancelPolicy: 'FLEXIBLE' })
+      toast.success('Master Rate Plan cascaded across properties.')
+    },
+    onError: (err: any) => toast.error(err.message),
+  })
+
+  // Rate Parity Audit
+  const { data: parityReport, refetch: refetchParity, isFetching: parityFetching } = useQuery({
+    queryKey: ['rate-parity-audit', parityCity],
+    queryFn: async () => {
+      const q = parityCity ? `?clusterCity=${encodeURIComponent(parityCity)}` : ''
+      const res = await fetch(`/api/admin/rates/parity-audit${q}`)
+      const data = await res.json()
+      return data.report || null
+    },
+    enabled: activeTab === 'PARITY_AUDIT',
+  })
+
+  const enforceParity = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/admin/rates/parity-audit', { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || data.error || 'Failed to enforce parity')
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['rate-parity-audit'] })
+      toast.success('Rate parity enforcement applied across channels.')
+    },
+    onError: (err: any) => toast.error(err.message),
+  })
+
+  // Cluster Yield Rules
+  const { data: clusterYieldData } = useQuery({
+    queryKey: ['cluster-yield-rules'],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/yield/cluster-rules')
+      const data = await res.json()
+      return data.clusterYieldRules || []
+    },
+    enabled: activeTab === 'CLUSTER_YIELD',
+  })
+
+  const createClusterRule = useMutation({
+    mutationFn: async (payload: any) => {
+      const res = await fetch('/api/admin/yield/cluster-rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || data.error || 'Failed to create cluster yield rule')
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cluster-yield-rules'] })
+      toast.success('Cluster yield rule deployed.')
+    },
+    onError: (err: any) => toast.error(err.message),
+  })
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background dark:bg-[#090A0C]">
@@ -103,8 +203,8 @@ export default function PricingOperations() {
       title="Pricing & Yield Engine"
       subtitle="Manage dynamic rate plans, seasonal overrides, occupancy yield rules & 30-day forecast pricing."
       actions={
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1 gap-1">
             <button
               onClick={() => setActiveTab('RATE_PLANS')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
@@ -124,6 +224,36 @@ export default function PricingOperations() {
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" /> 30-Day Outlook
+            </button>
+            <button
+              onClick={() => setActiveTab('MASTER_PLANS')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                activeTab === 'MASTER_PLANS'
+                  ? 'bg-muted dark:bg-[#181A1D] border border-border dark:border-[#2B3037] text-foreground dark:text-white font-semibold'
+                  : 'text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" /> Master BAR Plans
+            </button>
+            <button
+              onClick={() => setActiveTab('PARITY_AUDIT')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                activeTab === 'PARITY_AUDIT'
+                  ? 'bg-muted dark:bg-[#181A1D] border border-border dark:border-[#2B3037] text-foreground dark:text-white font-semibold'
+                  : 'text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" /> Parity Audit
+            </button>
+            <button
+              onClick={() => setActiveTab('CLUSTER_YIELD')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                activeTab === 'CLUSTER_YIELD'
+                  ? 'bg-muted dark:bg-[#181A1D] border border-border dark:border-[#2B3037] text-foreground dark:text-white font-semibold'
+                  : 'text-muted-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" /> Cluster Yield
             </button>
           </div>
           {activeTab === 'RATE_PLANS' && (
@@ -341,6 +471,250 @@ export default function PricingOperations() {
                 </div>
               )
             })}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'MASTER_PLANS' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-xs font-mono uppercase tracking-wider font-semibold">Cascade Master BAR Rate Plan</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  createMasterPlan.mutate({
+                    name: masterPlanForm.name,
+                    code: masterPlanForm.code,
+                    baseMultiplier: Number(masterPlanForm.baseMultiplier),
+                    cancelPolicy: masterPlanForm.cancelPolicy,
+                  })
+                }}
+                className="space-y-3"
+              >
+                <input
+                  required
+                  placeholder="Plan Name (e.g. Best Flexible Rate)"
+                  value={masterPlanForm.name}
+                  onChange={(e) => setMasterPlanForm((f) => ({ ...f, name: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <input
+                  required
+                  placeholder="Master Code (e.g. BFR-HQ)"
+                  value={masterPlanForm.code}
+                  onChange={(e) => setMasterPlanForm((f) => ({ ...f, code: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    step="0.05"
+                    required
+                    value={masterPlanForm.baseMultiplier}
+                    onChange={(e) => setMasterPlanForm((f) => ({ ...f, baseMultiplier: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                  <select
+                    value={masterPlanForm.cancelPolicy}
+                    onChange={(e) => setMasterPlanForm((f) => ({ ...f, cancelPolicy: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  >
+                    <option value="FLEXIBLE">FLEXIBLE</option>
+                    <option value="MODERATE">MODERATE</option>
+                    <option value="STRICT">STRICT</option>
+                  </select>
+                </div>
+                <Button type="submit" disabled={createMasterPlan.isPending} className="w-full font-mono text-xs">
+                  {createMasterPlan.isPending ? 'Cascading...' : 'Cascade to Chain Properties'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <div className="lg:col-span-2 space-y-3">
+            {(masterPlansData || []).length === 0 ? (
+              <div className="p-10 text-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl text-xs font-mono text-muted-foreground">
+                No Master Rate Plans cascaded yet.
+              </div>
+            ) : (
+              (masterPlansData || []).map((mp: any, idx: number) => (
+                <Card key={mp.code || idx} className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm font-mono">{mp.name}</span>
+                        <Badge className="font-mono text-[10px]">{mp.code}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground font-mono mt-1">
+                        {mp.targetPropertiesCount || 0} properties • {mp.cascadedRoomTypesCount || 0} room types • {mp.cancelPolicy}
+                      </p>
+                    </div>
+                    <span className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                      {mp.baseMultiplier}x
+                    </span>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'PARITY_AUDIT' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl p-4">
+            <div className="flex items-center gap-3">
+              <input
+                value={parityCity}
+                onChange={(e) => setParityCity(e.target.value)}
+                placeholder="Filter by cluster city (optional)..."
+                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-1.5 text-xs font-mono"
+              />
+              <Button size="sm" variant="outline" onClick={() => refetchParity()} disabled={parityFetching} className="font-mono text-xs">
+                <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${parityFetching ? 'animate-spin' : ''}`} /> Run Audit
+              </Button>
+            </div>
+            <Button size="sm" onClick={() => enforceParity.mutate()} disabled={enforceParity.isPending} className="font-mono text-xs">
+              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+              {enforceParity.isPending ? 'Enforcing...' : 'Enforce Chain Parity'}
+            </Button>
+          </div>
+
+          {parityReport && (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
+                <div className="p-4 rounded-xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227]">
+                  <span className="text-muted-foreground block text-[10px] uppercase">Parity Score</span>
+                  <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{parityReport.parityScore}%</span>
+                </div>
+                <div className="p-4 rounded-xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227]">
+                  <span className="text-muted-foreground block text-[10px] uppercase">Health Grade</span>
+                  <span className="text-xl font-bold">{parityReport.healthGrade}</span>
+                </div>
+                <div className="p-4 rounded-xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227]">
+                  <span className="text-muted-foreground block text-[10px] uppercase">Properties Audited</span>
+                  <span className="text-xl font-bold">{parityReport.totalPropertiesAudited}</span>
+                </div>
+                <div className="p-4 rounded-xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227]">
+                  <span className="text-muted-foreground block text-[10px] uppercase">Violations</span>
+                  <span className="text-xl font-bold text-rose-500">{parityReport.violationsCount}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {(parityReport.violations || []).length === 0 ? (
+                  <div className="p-8 text-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                    100% Rate Parity compliant across audited channels.
+                  </div>
+                ) : (
+                  parityReport.violations.map((v: any) => (
+                    <div key={v.id} className="p-4 rounded-xl bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] flex justify-between items-start gap-4 text-xs">
+                      <div>
+                        <span className="font-mono font-bold text-rose-500">{v.type} • {v.severity}</span>
+                        <p className="font-semibold mt-0.5">{v.propertyName} ({v.propertyCode})</p>
+                        <p className="text-muted-foreground mt-0.5">{v.details}</p>
+                      </div>
+                      <span className="font-mono text-muted-foreground shrink-0">{v.recommendedAction}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'CLUSTER_YIELD' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-xs font-mono uppercase tracking-wider font-semibold">Deploy Cluster Yield Rule</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  createClusterRule.mutate({
+                    ...clusterYieldForm,
+                    adjustmentValue: Number(clusterYieldForm.adjustmentValue),
+                  })
+                }}
+                className="space-y-3"
+              >
+                <input
+                  required
+                  placeholder="Rule Name (e.g. City Expo Surge)"
+                  value={clusterYieldForm.name}
+                  onChange={(e) => setClusterYieldForm((f) => ({ ...f, name: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <input
+                  placeholder="Cluster City (leave empty for all)"
+                  value={clusterYieldForm.clusterCity}
+                  onChange={(e) => setClusterYieldForm((f) => ({ ...f, clusterCity: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="date"
+                    required
+                    value={clusterYieldForm.startDate}
+                    onChange={(e) => setClusterYieldForm((f) => ({ ...f, startDate: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                  <input
+                    type="date"
+                    required
+                    value={clusterYieldForm.endDate}
+                    onChange={(e) => setClusterYieldForm((f) => ({ ...f, endDate: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={clusterYieldForm.adjustmentType}
+                    onChange={(e) => setClusterYieldForm((f) => ({ ...f, adjustmentType: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  >
+                    <option value="PERCENTAGE">PERCENTAGE (%)</option>
+                    <option value="FIXED">FIXED ($)</option>
+                  </select>
+                  <input
+                    type="number"
+                    required
+                    value={clusterYieldForm.adjustmentValue}
+                    onChange={(e) => setClusterYieldForm((f) => ({ ...f, adjustmentValue: e.target.value }))}
+                    className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+                <Button type="submit" disabled={createClusterRule.isPending} className="w-full font-mono text-xs">
+                  {createClusterRule.isPending ? 'Deploying...' : 'Deploy Cluster Yield'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <div className="lg:col-span-2 space-y-3">
+            {(clusterYieldData || []).length === 0 ? (
+              <div className="p-10 text-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl text-xs font-mono text-muted-foreground">
+                No coordinated cluster yield rules configured.
+              </div>
+            ) : (
+              (clusterYieldData || []).map((rule: any, idx: number) => (
+                <Card key={rule.clusterRuleTag || idx} className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl shadow-none">
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div>
+                      <span className="font-semibold text-sm font-mono">{rule.name}</span>
+                      <p className="text-xs text-muted-foreground font-mono mt-1">
+                        {rule.targetPropertiesCount || 0} properties • {rule.startDate?.slice(0, 10)} → {rule.endDate?.slice(0, 10)}
+                      </p>
+                    </div>
+                    <Badge className="font-mono text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      {rule.adjustmentType === 'FIXED' ? `$${rule.adjustmentValue}` : `+${rule.adjustmentValue}%`}
+                    </Badge>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
         </div>
       )}

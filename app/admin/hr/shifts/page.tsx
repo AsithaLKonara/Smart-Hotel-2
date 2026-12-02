@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PremiumSpinner } from '@/components/ui/premium-spinner'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Plus, Clock, Calendar as CalendarIcon, X, AlertTriangle } from 'lucide-react'
+import { Plus, Clock, Calendar as CalendarIcon, X, AlertTriangle, Globe2, DollarSign } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useProperty } from '@/contexts/property-context'
 
@@ -32,7 +32,23 @@ export default function ShiftsPage() {
   const [employees, setEmployees] = useState<any[]>([])
   const [activeAttendances, setActiveAttendances] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const { activePropertyId } = useProperty()
+  const { activePropertyId, properties } = useProperty()
+  const [activeTab, setActiveTab] = useState<'ROSTER' | 'FLOATING'>('ROSTER')
+  const [floatingForm, setFloatingForm] = useState({
+    employeeId: '',
+    targetPropertyId: '',
+    startTime: '',
+    endTime: '',
+    role: '',
+    hourlyRate: '25',
+    reliefReason: 'Cross-property operational relief coverage',
+  })
+  const [splitRange, setSplitRange] = useState({
+    periodStart: new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0],
+    periodEnd: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+  })
+  const [payrollAllocation, setPayrollAllocation] = useState<any[]>([])
+  const [loadingSplit, setLoadingSplit] = useState(false)
   const [showShiftModal, setShowShiftModal] = useState(false)
   const [showClockOutModal, setShowClockOutModal] = useState(false)
   const [clockOutAttId, setClockOutAttId] = useState('')
@@ -64,6 +80,47 @@ export default function ShiftsPage() {
   }
 
   useEffect(() => { fetchData() }, [activePropertyId])
+
+  const fetchPayrollSplit = async () => {
+    setLoadingSplit(true)
+    try {
+      const res = await fetch(
+        `/api/admin/hr/floating-roster?type=payroll-split&periodStart=${splitRange.periodStart}&periodEnd=${splitRange.periodEnd}`
+      )
+      if (res.ok) {
+        const data = await res.json()
+        setPayrollAllocation(data.allocation || [])
+      }
+    } finally {
+      setLoadingSplit(false)
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'FLOATING') fetchPayrollSplit()
+  }, [activeTab])
+
+  const handleAssignFloatingShift = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await fetch('/api/admin/hr/floating-roster', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...floatingForm,
+          hourlyRate: Number(floatingForm.hourlyRate),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.details || data.error || 'Failed to assign floating shift')
+      toast.success('Cross-property floating shift assigned')
+      setFloatingForm((f) => ({ ...f, employeeId: '', startTime: '', endTime: '' }))
+      fetchPayrollSplit()
+      fetchData()
+    } catch (err: any) {
+      toast.error(err.message || 'Floating shift assignment failed')
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -135,8 +192,38 @@ export default function ShiftsPage() {
   }
 
   return (
-    <AdminPageShell title="Shift Roster" subtitle="Schedule staff across departments and manage attendance." onRefresh={fetchData}>
+    <AdminPageShell
+      title="Shift Roster"
+      subtitle="Schedule staff across departments and manage attendance."
+      onRefresh={activeTab === 'ROSTER' ? fetchData : fetchPayrollSplit}
+      actions={
+        <div className="flex items-center bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-lg p-1">
+          <button
+            onClick={() => setActiveTab('ROSTER')}
+            className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+              activeTab === 'ROSTER'
+                ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
+                : 'text-muted-foreground'
+            }`}
+          >
+            Property Shifts
+          </button>
+          <button
+            onClick={() => setActiveTab('FLOATING')}
+            className={`px-3 py-1.5 rounded-md text-xs font-mono transition flex items-center gap-1.5 ${
+              activeTab === 'FLOATING'
+                ? 'bg-muted dark:bg-[#181A1D] text-foreground dark:text-white font-semibold'
+                : 'text-muted-foreground'
+            }`}
+          >
+            <Globe2 className="w-3.5 h-3.5" /> Floating Roster &amp; Split Payroll
+          </button>
+        </div>
+      }
+    >
 
+      {activeTab === 'ROSTER' ? (
+      <>
       <div className="flex gap-3 justify-end mb-8">
         <Button variant="outline" onClick={() => setShowClockInModal(true)}
           className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 font-medium">
@@ -201,6 +288,132 @@ export default function ShiftsPage() {
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      </>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl p-5 space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider font-semibold">Assign Floating Relief Shift</h3>
+            <form onSubmit={handleAssignFloatingShift} className="space-y-3">
+              <select
+                required
+                value={floatingForm.employeeId}
+                onChange={(e) => setFloatingForm((f) => ({ ...f, employeeId: e.target.value }))}
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+              >
+                <option value="">Select home-property employee...</option>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.firstName} {emp.lastName} ({emp.department})
+                  </option>
+                ))}
+              </select>
+              <select
+                required
+                value={floatingForm.targetPropertyId}
+                onChange={(e) => setFloatingForm((f) => ({ ...f, targetPropertyId: e.target.value }))}
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+              >
+                <option value="">Select target sister property...</option>
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.code})
+                  </option>
+                ))}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="datetime-local"
+                  required
+                  value={floatingForm.startTime}
+                  onChange={(e) => setFloatingForm((f) => ({ ...f, startTime: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2 py-2 text-xs font-mono"
+                />
+                <input
+                  type="datetime-local"
+                  required
+                  value={floatingForm.endTime}
+                  onChange={(e) => setFloatingForm((f) => ({ ...f, endTime: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  placeholder="Role (e.g. Relief Night Auditor)"
+                  value={floatingForm.role}
+                  onChange={(e) => setFloatingForm((f) => ({ ...f, role: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <input
+                  type="number"
+                  step="0.5"
+                  value={floatingForm.hourlyRate}
+                  onChange={(e) => setFloatingForm((f) => ({ ...f, hourlyRate: e.target.value }))}
+                  className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <input
+                placeholder="Relief reason..."
+                value={floatingForm.reliefReason}
+                onChange={(e) => setFloatingForm((f) => ({ ...f, reliefReason: e.target.value }))}
+                className="w-full bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-3 py-2 text-xs font-mono"
+              />
+              <Button type="submit" className="w-full font-mono text-xs">Assign Cross-Property Shift</Button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-2 space-y-4">
+            <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl p-4 flex flex-wrap items-center gap-3">
+              <DollarSign className="w-4 h-4 text-emerald-500" />
+              <span className="text-xs font-mono font-semibold">Split-Payroll Period:</span>
+              <input
+                type="date"
+                value={splitRange.periodStart}
+                onChange={(e) => setSplitRange((r) => ({ ...r, periodStart: e.target.value }))}
+                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1 text-xs font-mono"
+              />
+              <input
+                type="date"
+                value={splitRange.periodEnd}
+                onChange={(e) => setSplitRange((r) => ({ ...r, periodEnd: e.target.value }))}
+                className="bg-background dark:bg-[#181A1D] border border-input dark:border-[#2B3037] rounded-lg px-2.5 py-1 text-xs font-mono"
+              />
+              <Button size="sm" variant="outline" onClick={fetchPayrollSplit} className="font-mono text-xs">
+                Recalculate Split
+              </Button>
+            </div>
+
+            {loadingSplit ? (
+              <div className="py-12 flex justify-center"><PremiumSpinner /></div>
+            ) : (
+              <div className="space-y-3">
+                {payrollAllocation.length === 0 ? (
+                  <div className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-2xl p-10 text-center font-mono text-xs text-muted-foreground">
+                    No cross-property payroll splits recorded for this window.
+                  </div>
+                ) : (
+                  payrollAllocation.map((item) => (
+                    <div key={item.employeeId} className="bg-card dark:bg-[#121417] border border-border dark:border-[#1E2227] rounded-xl p-4 space-y-2 text-xs">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold">{item.employeeName} (Home: {item.homeProperty?.code})</span>
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                          {item.totalHours}h • ${Number(item.totalGrossPay || 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {(item.propertyBreakdown || []).map((pb: any) => (
+                          <span key={pb.propertyId} className="px-2 py-1 rounded bg-muted/40 dark:bg-[#181A1D] font-mono">
+                            {pb.propertyCode}: {pb.hoursWorked}h (${pb.allocatedCost})
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

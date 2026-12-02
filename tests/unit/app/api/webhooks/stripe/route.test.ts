@@ -14,7 +14,7 @@ jest.mock('stripe', () => {
   }));
 });
 
-jest.mock('@upstash/redis', () => ({
+jest.mock('@/lib/redis-local', () => ({
   Redis: {
     fromEnv: jest.fn()
   }

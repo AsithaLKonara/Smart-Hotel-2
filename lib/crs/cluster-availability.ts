@@ -136,7 +136,7 @@ export async function searchClusterAvailability(
     }
   }
 
-  const propertyIds = properties.map((p) => p.id)
+  const propertyIds = properties.map((p: any) => p.id)
 
   // 2. Fetch all usable rooms across these properties
   const allRooms = await prisma.room.findMany({
@@ -184,7 +184,7 @@ export async function searchClusterAvailability(
     }
   })
 
-  const bookedRoomIds = new Set(conflictingAssignments.map((a) => a.roomId))
+  const bookedRoomIds = new Set(conflictingAssignments.map((a: any) => a.roomId))
 
   // 4. Map available rooms by property
   const propertyAvailabilityMap = new Map<
@@ -196,8 +196,8 @@ export async function searchClusterAvailability(
   >()
 
   for (const property of properties) {
-    const propRooms = allRooms.filter((r) => r.propertyId === property.id)
-    const available = propRooms.filter((r) => !bookedRoomIds.has(r.id))
+    const propRooms = allRooms.filter((r: any) => r.propertyId === property.id)
+    const available = propRooms.filter((r: any) => !bookedRoomIds.has(r.id))
     propertyAvailabilityMap.set(property.id, {
       availableRooms: available,
       totalRoomsCount: propRooms.length
@@ -259,7 +259,7 @@ export async function searchClusterAvailability(
   const crossSellingRecommendations: SisterPropertyRecommendation[] = []
 
   const targetPropMeta = targetPropertyId
-    ? properties.find((p) => p.id === targetPropertyId)
+    ? properties.find((p: any) => p.id === targetPropertyId)
     : null
 
   if (targetPropMeta) {

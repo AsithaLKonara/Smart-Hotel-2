@@ -63,7 +63,7 @@ test.describe('Multi-Property Rate Plan Inheritance & Master BAR Grid (Feature 2
       expect(createdChildPlans.length).toBe(master.cascadedRoomTypesCount);
 
       // Verify plans exist in distinct properties (e.g. CCH, MVL, GOR)
-      const distinctPropertyIds = new Set(createdChildPlans.map((p) => p.propertyId));
+      const distinctPropertyIds = new Set(createdChildPlans.map((p: any) => p.propertyId));
       expect(distinctPropertyIds.size).toBeGreaterThanOrEqual(3);
 
       for (const child of createdChildPlans) {

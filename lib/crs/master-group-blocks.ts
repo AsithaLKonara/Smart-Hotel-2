@@ -78,7 +78,7 @@ export async function createMasterGroupContract(
   }
 
   // Execute in transaction
-  return await prisma.$transaction(async (tx) => {
+  return await prisma.$transaction(async (tx: any) => {
     const participatingProperties: MasterContractSummary['participatingProperties'] = []
     let totalRoomsBlocked = 0
     let consolidatedNightlyRate = 0
@@ -192,8 +192,8 @@ export async function getMasterGroupContractByCode(
   let totalRoomsBlocked = 0
   let consolidatedNightlyRate = 0
 
-  const participatingProperties = events.map((ev) => {
-    const blocks = ev.groupBlocks.map((b) => {
+  const participatingProperties = events.map((ev: any) => {
+    const blocks = ev.groupBlocks.map((b: any) => {
       totalRoomsBlocked += b.blockedCount
       consolidatedNightlyRate += b.blockedCount * Number(b.contractedRate)
       return {
@@ -244,7 +244,7 @@ export async function releaseMasterContract(contractCode: string) {
     throw new Error(`Master contract with code ${contractCode} not found`)
   }
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.banquetingEvent.updateMany({
       where: {
         type: 'MASTER_GROUP_CONTRACT',

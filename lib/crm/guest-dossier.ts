@@ -106,7 +106,7 @@ export async function getUnifiedGuestDossier(params: GetGuestDossierParams) {
   if (guest.guestPreferences?.roomPreferences?.length) {
     serviceAlerts.push(`ROOM SETUP: Preferred amenities: ${guest.guestPreferences.roomPreferences.join(', ')}`)
   }
-  if (guest.complaints.some((c) => c.status === 'OPEN')) {
+  if (guest.complaints.some((c: any) => c.status === 'OPEN')) {
     serviceAlerts.push('ATTENTION: Guest has unresolved complaints from sister properties')
   }
 
@@ -134,7 +134,7 @@ export async function getUnifiedGuestDossier(params: GetGuestDossierParams) {
       totalChainSpend,
       staysByProperty: Object.values(staysByProperty)
     },
-    recentStays: guest.guestBookings.slice(0, 10).map((b) => ({
+    recentStays: guest.guestBookings.slice(0, 10).map((b: any) => ({
       bookingId: b.id,
       confirmationCode: b.confirmationCode,
       property: b.property,
@@ -145,7 +145,7 @@ export async function getUnifiedGuestDossier(params: GetGuestDossierParams) {
       status: b.status,
       totalAmount: b.totalAmount
     })),
-    complaintsHistory: guest.complaints.map((c) => ({
+    complaintsHistory: guest.complaints.map((c: any) => ({
       id: c.id,
       subject: c.subject,
       description: c.description,

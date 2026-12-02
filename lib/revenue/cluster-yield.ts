@@ -79,7 +79,7 @@ export async function createClusterYieldRule(
   // 2. Execute coordination in transaction
   const participatingProperties: ClusterYieldRuleSummary['participatingProperties'] = []
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     for (const prop of properties) {
       const createdRule = await tx.yieldRule.create({
         data: {
@@ -164,7 +164,7 @@ export async function evaluateClusterYield(params: {
     }
   }
 
-  const propIds = properties.map((p) => p.id)
+  const propIds = properties.map((p: any) => p.id)
   let totalClusterRooms = 0
   for (const prop of properties) {
     totalClusterRooms += prop.rooms.length
@@ -249,7 +249,7 @@ export async function listClusterYieldRules() {
       maxOccupancy: first.maxOccupancy ? Number(first.maxOccupancy) : null,
       isActive: first.isActive,
       propertiesCount: groupRules.length,
-      properties: groupRules.map((gr) => ({
+      properties: groupRules.map((gr: any) => ({
         id: gr.property.id,
         name: gr.property.name,
         code: gr.property.code,

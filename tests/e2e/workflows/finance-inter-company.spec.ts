@@ -77,8 +77,8 @@ test.describe('Inter-Company Accounting & Due To / Due From Clearing (Feature 3.
       });
       expect(dbEntries.length).toBe(4);
 
-      const totalDebit = dbEntries.reduce((sum, e) => sum + Number(e.debit), 0);
-      const totalCredit = dbEntries.reduce((sum, e) => sum + Number(e.credit), 0);
+      const totalDebit = dbEntries.reduce((sum: number, e: any) => sum + Number(e.debit), 0);
+      const totalCredit = dbEntries.reduce((sum: number, e: any) => sum + Number(e.credit), 0);
       expect(totalDebit).toBe(360); // 180 + 180
       expect(totalCredit).toBe(360); // 180 + 180
       expect(totalDebit).toBe(totalCredit); // Perfectly balanced!

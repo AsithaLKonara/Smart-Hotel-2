@@ -15,7 +15,8 @@ import {
   ArrowRight,
   ShieldCheck,
   RefreshCw,
-  X
+  X,
+  ArrowRightLeft
 } from 'lucide-react'
 
 interface RoomType {
@@ -59,6 +60,16 @@ export default function CROConsolePage() {
   const [holdNotes, setHoldNotes] = useState<string>('')
   const [bookingLoading, setBookingLoading] = useState<boolean>(false)
   const [bookingSuccess, setBookingSuccess] = useState<any | null>(null)
+
+  // Cross-Property Transfer Modal State
+  const [showTransferModal, setShowTransferModal] = useState<boolean>(false)
+  const [transferBookings, setTransferBookings] = useState<any[]>([])
+  const [transferBookingId, setTransferBookingId] = useState<string>('')
+  const [transferTargetPropertyId, setTransferTargetPropertyId] = useState<string>('')
+  const [transferRatePolicy, setTransferRatePolicy] = useState<'HONOR_EXISTING_RATE' | 'APPLY_NEW_RATE'>('HONOR_EXISTING_RATE')
+  const [transferReason, setTransferReason] = useState<string>('Cross-property guest relocation')
+  const [transferLoading, setTransferLoading] = useState<boolean>(false)
+  const [transferSuccess, setTransferSuccess] = useState<any | null>(null)
 
   const fetchAvailability = async () => {
     setLoading(true)
@@ -142,6 +153,51 @@ export default function CROConsolePage() {
     }
   }
 
+  const handleOpenTransferModal = async () => {
+    setShowTransferModal(true)
+    setTransferSuccess(null)
+    setError(null)
+    try {
+      const res = await fetch('/api/bookings?limit=40')
+      if (res.ok) {
+        const data = await res.json()
+        const list = Array.isArray(data) ? data : data.bookings || []
+        setTransferBookings(list.filter((b: any) => ['CONFIRMED', 'PENDING', 'CHECKED_IN'].includes(b.status)))
+      }
+    } catch {
+      // Allow manual booking ID entry if list fails
+    }
+  }
+
+  const handleConfirmTransfer = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!transferBookingId || !transferTargetPropertyId) return
+    setTransferLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/crs/transfer-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: transferBookingId.trim(),
+          targetPropertyId: transferTargetPropertyId,
+          reason: transferReason || 'Cross-property guest relocation',
+          rateAdjustmentPolicy: transferRatePolicy
+        })
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.message || data.error || 'Failed to transfer reservation')
+      }
+      setTransferSuccess(data.transfer)
+      fetchAvailability()
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setTransferLoading(false)
+    }
+  }
+
   const nightsCount = Math.max(
     1,
     Math.round(
@@ -175,6 +231,14 @@ export default function CROConsolePage() {
             <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
             Chain Live Sync Active
           </span>
+          <button
+            type="button"
+            onClick={handleOpenTransferModal}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 text-xs font-medium border border-blue-500/30 transition"
+          >
+            <ArrowRightLeft className="w-3.5 h-3.5" />
+            Transfer Reservation
+          </button>
           <button
             onClick={fetchAvailability}
             disabled={loading}
@@ -547,6 +611,162 @@ export default function CROConsolePage() {
                       <ShieldCheck className="w-3.5 h-3.5" />
                     )}
                     Confirm Telephone Hold
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Cross-Property Booking Transfer Modal */}
+      {showTransferModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card dark:bg-slate-900 border border-border dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-foreground dark:text-white">
+            <div className="p-5 border-b border-border dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                  CRS Cross-Property Relocation
+                </span>
+                <h3 className="text-lg font-bold text-foreground dark:text-white mt-0.5">
+                  Transfer Reservation Across Properties
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowTransferModal(false)}
+                className="p-1 rounded-lg text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-white hover:bg-muted dark:hover:bg-slate-800 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {transferSuccess ? (
+              <div className="p-6 space-y-4 text-center">
+                <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <h4 className="text-xl font-bold">Transfer Completed!</h4>
+                <div className="bg-muted/30 dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl p-4 text-left space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground dark:text-slate-400">Confirmation:</span>
+                    <span className="font-bold">{transferSuccess.confirmationCode}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground dark:text-slate-400">Previous Property:</span>
+                    <span>{transferSuccess.previousProperty?.name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground dark:text-slate-400">New Property:</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      {transferSuccess.newProperty?.name} (Room #{transferSuccess.newRoomNumber || 'Assigned'})
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowTransferModal(false)}
+                  className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white transition"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmTransfer} className="p-5 space-y-4">
+                {transferBookings.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
+                      Select Active Reservation
+                    </label>
+                    <select
+                      value={transferBookingId}
+                      onChange={(e) => setTransferBookingId(e.target.value)}
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white"
+                    >
+                      <option value="">Choose a booking or paste ID below...</option>
+                      {transferBookings.map((b: any) => (
+                        <option key={b.id} value={b.id}>
+                          {b.confirmationCode || b.id.slice(0, 8)} — {b.guestName || b.user?.name || 'Guest'} ({b.status})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
+                    Booking ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={transferBookingId}
+                    onChange={(e) => setTransferBookingId(e.target.value)}
+                    placeholder="Booking ID"
+                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
+                    Target Property *
+                  </label>
+                  <select
+                    required
+                    value={transferTargetPropertyId}
+                    onChange={(e) => setTransferTargetPropertyId(e.target.value)}
+                    className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white"
+                  >
+                    <option value="">Select destination property...</option>
+                    {properties.map((p) => (
+                      <option key={p.propertyId} value={p.propertyId}>
+                        {p.propertyName} ({p.propertyCode}) — {p.availableRoomsCount} avail
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
+                      Rate Policy
+                    </label>
+                    <select
+                      value={transferRatePolicy}
+                      onChange={(e) => setTransferRatePolicy(e.target.value as 'HONOR_EXISTING_RATE' | 'APPLY_NEW_RATE')}
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white"
+                    >
+                      <option value="HONOR_EXISTING_RATE">Honor Existing Rate</option>
+                      <option value="APPLY_NEW_RATE">Apply New Rate</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-muted-foreground dark:text-slate-400 mb-1">
+                      Reason *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={transferReason}
+                      onChange={(e) => setTransferReason(e.target.value)}
+                      className="w-full bg-background dark:bg-slate-950 border border-input dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowTransferModal(false)}
+                    className="px-4 py-2 rounded-lg bg-muted hover:bg-muted/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={transferLoading}
+                    className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5"
+                  >
+                    {transferLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ArrowRightLeft className="w-3.5 h-3.5" />}
+                    Execute Transfer
                   </button>
                 </div>
               </form>
