@@ -68,24 +68,30 @@ test.describe('SmartHotel-2: Theme Switching System (Dark / Light / System)', ()
     if (currentClass.includes('dark')) {
       await themeBtn.click();
       await page.waitForTimeout(500);
+    } else {
+      // Toggle dark then back to light to explicitly persist 'light' into localStorage
+      await themeBtn.click();
+      await page.waitForTimeout(300);
+      await themeBtn.click();
+      await page.waitForTimeout(300);
     }
 
     // Verify localStorage has light theme
     const themeAfterSwitch = await page.evaluate(() => localStorage.getItem('smarthotel-theme'));
     expect(themeAfterSwitch).toBe('light');
 
-    // 2. Navigate to public landing page
+    // 2. Navigate to another route
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Verify html tag retains light mode
     const publicHtmlClass = await page.locator('html').getAttribute('class') || '';
     expect(publicHtmlClass.includes('light') || !publicHtmlClass.includes('dark')).toBeTruthy();
 
-    // 3. Switch back to dark theme to maintain luxury stealth default
+    // 3. Keep light theme as default
     await page.evaluate(() => {
-      localStorage.setItem('smarthotel-theme', 'dark');
-      document.documentElement.classList.remove('light');
-      document.documentElement.classList.add('dark');
+      localStorage.setItem('smarthotel-theme', 'light');
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
     });
   });
 

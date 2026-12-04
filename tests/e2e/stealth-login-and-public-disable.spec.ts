@@ -26,31 +26,30 @@ test.describe('Stealth Cardless Login & Disabled Public Web Verification', () =>
   test('2-Column Cardless Stealth Login Page Anatomy & Authentication Flow', async ({ page }) => {
     await page.goto('/auth/signin', { waitUntil: 'domcontentloaded' });
 
-    // 1. Verify 2-Column Cardless Viewport Architecture
-    const viewport = page.locator('.min-h-screen.w-full.bg-\\[\\#090A0C\\]').first();
+    // 1. Verify Default Light Theme and 2-Column Layout
+    const isDarkByDefault = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    expect(isDarkByDefault).toBeFalsy();
+    const viewport = page.locator('.min-h-screen.w-full').first();
     await expect(viewport).toBeVisible();
 
-    // 2. Verify Left Column (Brand, Telemetry, and Simulator Profiles)
+    // 2. Verify Left Column Brand & Status without Host Diagnostics or Simulator Profiles
     await expect(page.locator('text=SMARTHOTEL').first()).toBeVisible();
     await expect(page.locator('text=SPACE').first()).toBeVisible();
     await expect(page.locator('text=Cluster 01 Online').first()).toBeVisible();
     await expect(page.locator('text=Stealth Industrial').first()).toBeVisible();
-    await expect(page.locator('text=Host Node Diagnostics').first()).toBeVisible();
-    await expect(page.locator('text=Quick Simulator Authentication').first()).toBeVisible();
+    await expect(page.locator('text=Host Node Diagnostics')).toHaveCount(0);
+    await expect(page.locator('text=Quick Simulator Authentication')).toHaveCount(0);
 
-    // 3. Verify Right Column (Cardless Form & Inputs)
+    // 3. Verify Right Column (Form & Inputs)
     await expect(page.locator('text=Console Authorization').first()).toBeVisible();
     const emailInput = page.locator('input#email');
     const passwordInput = page.locator('input#password');
     await expect(emailInput).toBeVisible();
     await expect(passwordInput).toBeVisible();
 
-    // 4. Test Simulator Auto-Population
-    const superAdminBtn = page.locator('button:has-text("Super Admin")').first();
-    await expect(superAdminBtn).toBeVisible();
-    await superAdminBtn.click();
-
-    // Check that email and password fields are filled
+    // 4. Fill Operator Credentials Directly
+    await emailInput.fill('admin@smarthotel.com');
+    await passwordInput.fill('SmartHotel@2025!Admin');
     await expect(emailInput).toHaveValue('admin@smarthotel.com');
     await expect(passwordInput).toHaveValue('SmartHotel@2025!Admin');
 
