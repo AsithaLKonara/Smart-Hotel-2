@@ -23,7 +23,7 @@ type PropertyContextType = {
 const PropertyContext = createContext<PropertyContextType | undefined>(undefined)
 
 export function PropertyProvider({ children }: { children: React.ReactNode }) {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const [activePropertyIdState, setActivePropertyIdState] = useState<string | null>(null)
   const [properties, setProperties] = useState<Property[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -31,10 +31,18 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
   const userPropertyId = session?.user?.propertyId as string | undefined
   const roleName = (session?.user as any)?.roleName as string | undefined
   const isSuperAdmin = roleName === 'SUPER_ADMIN'
+  const canListClusterProperties = roleName === 'SUPER_ADMIN' || roleName === 'MANAGER'
 
   useEffect(() => {
+    if (status === 'loading') return
+
     if (userPropertyId && !isSuperAdmin) {
       setActivePropertyIdState(userPropertyId)
+    }
+
+    if (!session || !canListClusterProperties) {
+      setIsLoading(false)
+      return
     }
 
     async function fetchProperties() {
@@ -64,7 +72,7 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
     }
     
     fetchProperties()
-  }, [userPropertyId, isSuperAdmin])
+  }, [session, status, userPropertyId, isSuperAdmin, canListClusterProperties])
 
   const setActivePropertyId = (id: string) => {
     if (userPropertyId && !isSuperAdmin) return // Cannot change if locked

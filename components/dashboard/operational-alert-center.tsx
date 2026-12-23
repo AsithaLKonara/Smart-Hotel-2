@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Bell, ShieldAlert, CreditCard, RefreshCw, Star, Zap, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getBroadRole } from '@/lib/rbac-utils'
 
 interface OperationalAlert {
   id: string
@@ -17,12 +19,19 @@ interface OperationalAlert {
   href: string
 }
 
+const STAFF_ROLES = new Set(['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'HOUSEKEEPING', 'MAINTENANCE', 'KITCHEN'])
+
 export function OperationalAlertCenter() {
   const router = useRouter()
+  const { data: session } = useSession()
   const [isOpen, setIsOpen] = useState(false)
   const [alerts, setAlerts] = useState<OperationalAlert[]>([])
 
+  const roleName = (session?.user as any)?.roleName || (session?.user as any)?.role?.name
+  const isStaff = Boolean(roleName && STAFF_ROLES.has(getBroadRole(roleName)))
+
   const loadAlerts = useCallback(async () => {
+    if (!isStaff) return
     try {
       const res = await fetch('/api/incidents')
       if (!res.ok) return
@@ -52,8 +61,9 @@ export function OperationalAlertCenter() {
   }, [])
 
   useEffect(() => {
+    if (!isStaff) return
     loadAlerts()
-  }, [loadAlerts])
+  }, [isStaff, loadAlerts])
 
   useEffect(() => {
     if (!isOpen) return
@@ -63,6 +73,8 @@ export function OperationalAlertCenter() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isOpen])
+
+  if (!isStaff) return null
 
   const removeAlert = (id: string) => {
     setAlerts(prev => prev.filter(a => a.id !== id))

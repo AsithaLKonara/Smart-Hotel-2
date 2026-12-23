@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
         id: true,
         totalAmount: true,
         status: true,
-        roomNumber: true,
+        room: { select: { number: true } },
         createdAt: true,
         payments: { select: { status: true, amount: true } }
       }
@@ -67,9 +67,10 @@ export async function GET(request: NextRequest) {
     })
 
     internalOrders.forEach((o: any) => {
-      totalFoodCharges += o.totalAmount
-      const paidAmount = o.payments.reduce((sum: number, p: any) => sum + (p.status === 'completed' ? p.amount.toNumber() : 0), 0)
-      pendingPayments += (o.totalAmount - paidAmount)
+      const orderAmt = Number(o.totalAmount || 0)
+      totalFoodCharges += orderAmt
+      const paidAmount = o.payments.reduce((sum: number, p: any) => sum + (p.status === 'completed' ? Number(p.amount) : 0), 0)
+      pendingPayments += Math.max(0, orderAmt - paidAmount)
     })
 
     const detailedSpending = [
@@ -77,15 +78,15 @@ export async function GET(request: NextRequest) {
         id: b.id,
         category: 'ROOM',
         description: `Stay: ${b.checkIn.toLocaleDateString()} - ${b.checkOut.toLocaleDateString()}`,
-        amount: b.totalAmount.toNumber(),
+        amount: Number(b.totalAmount),
         date: b.createdAt,
         status: b.paymentStatus
       })),
       ...internalOrders.map((o: any) => ({
         id: o.id,
         category: 'FOOD',
-        description: `Room Service: ${o.roomNumber}`,
-        amount: o.totalAmount,
+        description: `Room Service${o.room?.number ? `: Room ${o.room.number}` : ''}`,
+        amount: Number(o.totalAmount),
         date: o.createdAt,
         status: o.status
       }))

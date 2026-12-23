@@ -44,8 +44,8 @@ const PROTECTED_ROUTES: RouteRule[] = [
   { prefix: '/admin/resort', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST'] },
   { prefix: '/admin/crm', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST'] }, // Guest CRM
 
-  // 🧹 HOUSEKEEPING
-  { prefix: '/admin/housekeeping', roles: ['SUPER_ADMIN', 'MANAGER', 'HOUSEKEEPING'] },
+  // 🧹 HOUSEKEEPING & MAINTENANCE
+  { prefix: '/admin/housekeeping', roles: ['SUPER_ADMIN', 'MANAGER', 'HOUSEKEEPING', 'MAINTENANCE'] },
   { prefix: '/mobile/housekeeping', roles: ['SUPER_ADMIN', 'MANAGER', 'HOUSEKEEPING'] },
 
   // 🔧 MAINTENANCE
@@ -57,7 +57,8 @@ const PROTECTED_ROUTES: RouteRule[] = [
 
   // SHARED & APIs
   { prefix: '/admin/tasks', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'HOUSEKEEPING', 'MAINTENANCE'] },
-  { prefix: '/api/tasks', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'HOUSEKEEPING', 'MAINTENANCE'] },
+  { prefix: '/api/tasks', roles: ['GUEST', 'SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'HOUSEKEEPING', 'MAINTENANCE'] },
+  { prefix: '/api/guest', roles: ['GUEST', 'SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST'] },
   { prefix: '/api/admin/events', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST', 'KITCHEN', 'HOUSEKEEPING', 'MAINTENANCE'] },
   { prefix: '/api/admin/users', roles: ['SUPER_ADMIN', 'MANAGER'] },
   { prefix: '/api/admin/settings/integrations', roles: ['SUPER_ADMIN'] },
